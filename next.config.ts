@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
   },
   allowedDevOrigins: getIps(),
   serverExternalPackages: ["tilerama", "bcrypt"],
-  outputFileTracingIncludes: { "/app": ["./data/**/*"] },
+  outputFileTracingIncludes: { "/app": ["./data/**/*", "./media/**/*"] },
 };
 
 export default nextConfig;
