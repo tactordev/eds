@@ -104,7 +104,6 @@ const get_bbox = (graph: MultiDirectedGraph) => {
     let north = Number.NEGATIVE_INFINITY;
     let south = Number.POSITIVE_INFINITY;
 
-    console.log(graph.getNodeAttributes(graph.nodes()[0]))
     // loop through each node and find lat/long
     for (const node of graph.nodes()) {
         const attributes = graph.getNodeAttributes(node);
