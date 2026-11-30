@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
 import { redirect } from "next/navigation";
 import { MultiDirectedGraph } from "graphology";
+import { bbox_convert } from "./bbox-convert";
 const tilerama = require("tilerama") as typeof import("tilerama");
 
 
@@ -97,41 +98,14 @@ export async function register(prev: any, data: FormData) {
 }
 
 // bounding box of working area
-const get_bbox = (graph: MultiDirectedGraph) => {
-    // base coordinates
-    let west = Number.POSITIVE_INFINITY;
-    let east = Number.NEGATIVE_INFINITY;
-    let north = Number.NEGATIVE_INFINITY;
-    let south = Number.POSITIVE_INFINITY;
 
-    // loop through each node and find lat/long
-    for (const node of graph.nodes()) {
-        const attributes = graph.getNodeAttributes(node);
-        console.log(attributes);
-
-        const lat = attributes.lat ?? attributes.latitude ?? attributes.x;
-        const long = attributes.long ?? attributes.longitude ?? attributes.y;
-
-        if (typeof lat !== "number" || typeof long !== "number") continue;
-
-        // find widest box of nodes
-        west = Math.min(west, long);
-        east = Math.max(east, long);
-        south = Math.min(south, lat);
-        north = Math.max(north, lat);
-    };
-
-    // return
-    const bbox: [number, number, number, number] = [west, south, east, north];
-    return bbox
-}
 
 // convert file graph to a MultiDirectedGraph
 export async function osm_convert(location_name: string) {
     const graph = await tilerama.graph_from_pbf(`./data/${location_name}.osm.pbf`);
     return {
         graph: JSON.stringify(graph),
-        bbox: get_bbox(graph)
+        bbox: bbox_convert(location_name) ?? [0, 0, 0, 0] // bounding box if defined else 0,0,0,0
     };
 }
 
