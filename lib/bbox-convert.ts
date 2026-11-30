@@ -1,7 +1,8 @@
 
 // data map of location_name to bbox
+// west, south, east, north
 const data: Record<string, [number, number, number, number]> = {
-
+    "london-ky": [0.35, 51.5, -0.35, 51.7]
 }
 
 
