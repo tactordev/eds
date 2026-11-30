@@ -3,7 +3,7 @@ import { RecordUnit } from "./units"
 import { Graph } from "./graph";
 import { MultiDirectedGraph } from "graphology";
 
-
+// map type
 export type Map = {
     id: number,
     url: string,
@@ -16,6 +16,7 @@ export type Map = {
     graph: Graph
 }
 
+// long,lat coordinate dict to place names
 export const locationPathNames: Record<string, string> = {
     "42.37,-71.10": "cambridge-me",
     "37.13,-84.08": "london-ky",

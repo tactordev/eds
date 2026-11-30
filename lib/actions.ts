@@ -96,30 +96,38 @@ export async function register(prev: any, data: FormData) {
     redirect("/app");
 }
 
+// bounding box of working area
 const get_bbox = (graph: MultiDirectedGraph) => {
+    // base coordinates
     let west = Number.POSITIVE_INFINITY;
-    let east = Number.POSITIVE_INFINITY;
-    let north = Number.POSITIVE_INFINITY;
+    let east = Number.NEGATIVE_INFINITY;
+    let north = Number.NEGATIVE_INFINITY;
     let south = Number.POSITIVE_INFINITY;
 
+    console.log(graph.getNodeAttributes(graph.nodes()[0]))
+    // loop through each node and find lat/long
     for (const node of graph.nodes()) {
         const attributes = graph.getNodeAttributes(node);
+        console.log(attributes);
 
-        const lat = attributes.lat ?? attributes.latitude;
-        const long = attributes.long ?? attributes.longitude;
+        const lat = attributes.lat ?? attributes.latitude ?? attributes.x;
+        const long = attributes.long ?? attributes.longitude ?? attributes.y;
 
         if (typeof lat !== "number" || typeof long !== "number") continue;
 
+        // find widest box of nodes
         west = Math.min(west, long);
         east = Math.max(east, long);
         south = Math.min(south, lat);
         north = Math.max(north, lat);
     };
 
+    // return
     const bbox: [number, number, number, number] = [west, south, east, north];
-
     return bbox
 }
+
+// convert file graph to a MultiDirectedGraph
 export async function osm_convert(location_name: string) {
     const graph = await tilerama.graph_from_pbf(`./data/${location_name}.osm.pbf`);
     return {
@@ -128,6 +136,8 @@ export async function osm_convert(location_name: string) {
     };
 }
 
+
+// logout
 export async function logout() {
     await delSession();
     redirect("/");

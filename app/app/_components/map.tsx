@@ -4,10 +4,14 @@ import { Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Section from "./section";
 
+
+// overlay image urls
 const overlays = {
     'disabled-area': "https://raw.githubusercontent.com/tactordev/eds/main/media/disabled-area.png"
 }
 
+
+// convert bbox to geojson polygon coordinates
 function bbox_to_polygon(
     [west, south, east, north]: [number, number, number, number]
 ) {
@@ -22,6 +26,8 @@ function bbox_to_polygon(
     ];
 }
 
+
+// get disabled area polygon
 function disabled_polygon(bbox: [number, number, number, number]) {
     const workingArea = bbox_to_polygon(bbox);
 
@@ -37,7 +43,7 @@ function disabled_polygon(bbox: [number, number, number, number]) {
     ];
 }
 
-
+// map component
 export default function Map(
     {
         center,
@@ -47,15 +53,19 @@ export default function Map(
         bbox: [number, number, number, number]
     }
 ) {
+    // component references
     const containerRef = useRef<HTMLDivElement | null>(null);
     const mapRef = useRef<MapLibreMap | null>(null);
 
     useEffect(() => {
         if (!containerRef.current) return;
 
+        // add overlays to map
         const addOverlays = async (map: MapLibreMap) => {
             const disabledArea = await map.loadImage(overlays['disabled-area']);
 
+
+            // disabled area overlay
             map.addImage('disabled-area', disabledArea.data, {
                 stretchX: [
                     [25, 55],
@@ -68,6 +78,7 @@ export default function Map(
                 pixelRatio: 2
             });
 
+            // working area overlay
             map.addSource("working-area", {
                 type: "geojson",
                 data: {
@@ -80,6 +91,7 @@ export default function Map(
                 },
             });
 
+            // disabled area overlay
             map.addSource("disabled-area", {
                 type: "geojson",
                 data: {
@@ -92,6 +104,7 @@ export default function Map(
                 },
             });
 
+            // working area outline
             map.addLayer({
                 id: "working-area-outline",
                 type: "line",
@@ -102,6 +115,7 @@ export default function Map(
                 },
             });
 
+            // disabled area fill
             map.addLayer({
                 id: "disabled-area-fill",
                 type: "fill",
@@ -114,8 +128,12 @@ export default function Map(
 
 
         }
+
+        // worker for the map
         setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
         
+
+        // initialise map
         const map = new MapLibreMap({
             container: containerRef.current,
             style: "https://tiles.openfreemap.org/styles/liberty",
