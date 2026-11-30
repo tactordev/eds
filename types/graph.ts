@@ -88,10 +88,15 @@ export class GraphTraversal {
         this.traffic_impact = traffic_impact
     };
 
-
-    calculateHeuristics() {
-        return
-        // calculate heuristics based on manhattan distance
+    // euclidean distance heuristics
+    calculateHeuristics(
+        start_coords: [long: number, lat: number],
+        end_coords: [long: number, lat: number]
+    ) {
+        return Math.sqrt(
+            Math.pow((end_coords[0] - start_coords[0]), 2) +
+            Math.pow((end_coords[1] - start_coords[1]), 2)
+        );
     };
 
     getPath(start: string, end: string) {

@@ -1,6 +1,7 @@
 import { RecordScene } from "./scenes"
 import { RecordUnit } from "./units"
 import { Graph } from "./graph";
+import { MultiDirectedGraph } from "graphology";
 
 
 export type Map = {
@@ -9,7 +10,9 @@ export type Map = {
     unit_positions: [RecordUnit, number][],
     scene_positions: [RecordScene, number][],
     activeRoutes: [RecordUnit, number][],
-    centre_coordinate: [number, number];
+    centre_coordinate: [number, number],
+    bbox: [number, number, number, number],
+    raw_graph?: MultiDirectedGraph,
     graph: Graph
 }
 

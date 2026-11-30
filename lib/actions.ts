@@ -6,6 +6,7 @@ import { newSession, delSession } from "@/lib/session";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
 import { redirect } from "next/navigation";
+import { MultiDirectedGraph } from "graphology";
 const tilerama = require("tilerama") as typeof import("tilerama");
 
 
@@ -95,9 +96,36 @@ export async function register(prev: any, data: FormData) {
     redirect("/app");
 }
 
+const get_bbox = (graph: MultiDirectedGraph) => {
+    let west = Number.POSITIVE_INFINITY;
+    let east = Number.POSITIVE_INFINITY;
+    let north = Number.POSITIVE_INFINITY;
+    let south = Number.POSITIVE_INFINITY;
+
+    for (const node of graph.nodes()) {
+        const attributes = graph.getNodeAttributes(node);
+
+        const lat = attributes.lat ?? attributes.latitude;
+        const long = attributes.long ?? attributes.longitude;
+
+        if (typeof lat !== "number" || typeof long !== "number") continue;
+
+        west = Math.min(west, long);
+        east = Math.max(east, long);
+        south = Math.min(south, lat);
+        north = Math.max(north, lat);
+    };
+
+    const bbox: [number, number, number, number] = [west, south, east, north];
+
+    return bbox
+}
 export async function osm_convert(location_name: string) {
     const graph = await tilerama.graph_from_pbf(`./data/${location_name}.osm.pbf`);
-    return JSON.stringify(graph);
+    return {
+        graph: JSON.stringify(graph),
+        bbox: get_bbox(graph)
+    };
 }
 
 export async function logout() {

@@ -37,7 +37,15 @@ const Content = (
         <div className="fixed top-0 left-0 w-screen h-screen grid grid-cols-3 grid-rows-2">
             <Scenes data={simulation.scenes} />
             <Call data={simulation.calls} />
-            <MapComponent center={simulation.map.centre_coordinate} />
+            <MapComponent 
+                center={
+                    [
+                        (simulation.map.bbox[0] + simulation.map.bbox[2]) / 2,
+                        (simulation.map.bbox[1] + simulation.map.bbox[3]) / 2        
+                    ]
+                }
+                bbox={simulation.map.bbox}
+            />
             <Units data={simulation.units} />
             <Cad data={simulation.cadLogs} />
         </div>
@@ -78,6 +86,8 @@ const SetupMenu = () => {
             scene_positions: [],
             activeRoutes: [],
             centre_coordinate: [coordinates[0], coordinates[1]],
+            raw_graph: JSON.parse(graph.graph),
+            bbox: graph.bbox,
             graph: new Graph(
                 {}
             )
