@@ -97,8 +97,6 @@ export async function register(prev: any, data: FormData) {
     redirect("/app");
 }
 
-// bounding box of working area
-
 
 // convert file graph to a MultiDirectedGraph
 export async function osm_convert(location_name: string) {
