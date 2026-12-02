@@ -14,10 +14,11 @@ import {
 } from "lucide-react";
 import InputButton from "@/components/button";
 import { locationPathNames, Map } from "@/types/map";
-import { Graph } from "@/types/graph";
 import Dropdown from "@/components/dropdown";
 import { locations } from "@/types/map";
 import { osm_convert } from "@/lib/actions";
+import { MultiDirectedGraph } from "graphology";
+import { GraphTraversal } from "@/types/graph";
 
 const MapComponent = dynamic(() => import("./_components/map"), {
     ssr: false
@@ -48,6 +49,26 @@ const Content = (
             />
             <Units data={simulation.units} />
             <Cad data={simulation.cadLogs} />
+            
+            <div onClick={
+                () => {
+                    const start = "165542234";
+                    const end = "13517098508";
+
+                    const tGraph = new GraphTraversal(
+                        start,
+                        end,
+                        simulation.map.graph,
+                        0,
+                        0
+                    );
+
+                    const route = tGraph.getPath();
+                    console.log(route);
+                }
+            } className="fixed bottom-4 right-4 rounded-md hover:cursor-pointer bg-zinc-200/10 px-4 py-2 hover:bg-zinc-200/40">
+                <p>Calculate Shortest Path</p>
+            </div>
         </div>
     ) 
 }
@@ -74,9 +95,9 @@ const SetupMenu = () => {
             parseFloat(location.split(",")[0]),
         ];
 
-        const graph = await osm_convert(locationPathNames[location]);
-        console.log(graph);
-
+        // raw response
+        const raw = await osm_convert(locationPathNames[location]);
+        const graph = MultiDirectedGraph.from(JSON.parse(raw.graph)); // graph from graphology
 
         // generate map info
         const map: Map = {
@@ -86,11 +107,9 @@ const SetupMenu = () => {
             scene_positions: [],
             activeRoutes: [],
             centre_coordinate: [coordinates[0], coordinates[1]],
-            raw_graph: JSON.parse(graph.graph),
-            bbox: graph.bbox,
-            graph: new Graph(
-                {}
-            )
+            raw_graph: JSON.parse(raw.graph),
+            bbox: raw.bbox,
+            graph: graph
         };
 
 
