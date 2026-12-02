@@ -32,3 +32,7 @@ export const locations: Record<string, string> = {
     "51.51,-0.13": "London, UK",
     "52.21,0.12": "Cambridge, UK"
 };
+
+export const buildingLocations: Record<string, number[]> = {
+    
+}

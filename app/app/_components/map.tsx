@@ -141,7 +141,7 @@ export default function Map(
             zoom: 14
         });
 
-        addOverlays(map);
+        map.once("load", () => addOverlays(map));
 
         mapRef.current = map;
 

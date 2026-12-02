@@ -99,7 +99,7 @@ export function generateSimulation(
     // randomly generate scenes
 
     // avg scenes should be at 1.5/min
-    const numScenes = Math.ceil(simLength / 1.5);
+    const numScenes = Math.ceil(simLength / (60*1.5));
     const randomScenes: RecordScene[] = [];
     const randomCalls: Caller[] = [];
 
@@ -145,7 +145,7 @@ export function generateSimulation(
         // generate a new scene or call (50/50)
         const callerOrScene = Math.floor(Math.random() * 2);
         switch (callerOrScene) {
-            case 1:
+            case 0:
                 // gen scene
                 const scene = genScene(i, totalRandomTime);
                 scene ?  randomScenes.push(scene) : null;
@@ -153,7 +153,7 @@ export function generateSimulation(
                 break;
 
                 
-            case 2:
+            case 1:
                 // gen caller
                 const caller = genCaller(i, totalRandomTime);
                 caller ? randomCalls.push(caller) : null;
