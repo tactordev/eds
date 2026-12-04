@@ -8,6 +8,7 @@ import bcrypt from "bcrypt";
 import { redirect } from "next/navigation";
 import { MultiDirectedGraph } from "graphology";
 import { bbox_convert } from "./bbox-convert";
+import fs from 'fs';
 const tilerama = require("tilerama") as typeof import("tilerama");
 
 
@@ -46,7 +47,6 @@ export async function register(prev: any, data: FormData) {
     
     // missing fields
     if (!username || !pwd || !reppwd) {
-        console.log(username, pwd, reppwd);
         return { error: "Required field(s) were left blank." };
     }
 
@@ -107,6 +107,13 @@ export async function osm_convert(location_name: string) {
     };
 }
 
+
+export async function fetch_file_contents(location: string) {
+    const file = fs.readFileSync(location, "utf-8");
+    if (!file) return undefined;
+
+    return JSON.stringify({ contents: file });
+}
 
 // logout
 export async function logout() {

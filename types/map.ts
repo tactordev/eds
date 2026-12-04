@@ -1,11 +1,11 @@
-import { RecordScene } from "./scenes"
-import { RecordUnit } from "./units"
-import { Graph } from "./graph";
+import { RecordScene } from "./scenes";
+import { RecordUnit } from "./units";
 import { MultiDirectedGraph } from "graphology";
 
 // map type
 export type Map = {
     id: number,
+    name: string,
     url: string,
     unit_positions: [RecordUnit, number][],
     scene_positions: [RecordScene, number][],
@@ -13,7 +13,7 @@ export type Map = {
     centre_coordinate: [number, number],
     bbox: [number, number, number, number],
     raw_graph?: MultiDirectedGraph,
-    graph: Graph
+    graph: MultiDirectedGraph
 }
 
 // long,lat coordinate dict to place names

@@ -3,19 +3,54 @@ import { Map } from "@/types/map";
 import { RecordScene, scenes } from "@/types/scenes";
 import { Simulation } from "@/types/simulation";
 import { RecordUnit } from "@/types/units";
+import { fetch_file_contents } from "./actions";
+import { Manrope } from "next/font/google";
 
 // generate simulation object
-export function generateSimulation(
+export async function generateSimulation(
     {
-        map
+        rawMap
     }: {
-        map: Map
+        rawMap: string
     }
 ) {
-    // generate scenes & timings (NOT STARTED)
+    // parse map
+    const map = JSON.parse(rawMap);
+
+    // get random coordiantes for unit starting
+    const getRandomCoords = (type: string) => {
+        // amenities not fetched (called before fetching)
+        if (!amenities) return undefined;
+
+        // fetch amenities of correct type
+        const relevantAmenities = Object.entries(amenities[map.name])
+            .filter((amenity) => {
+                if (amenity[1] ===  type) return true;
+                return false;
+            })
+            .map((amenity) => {
+                return amenity[0]?.split("//") ?? ['0', '0']
+            });
+
+        // get random amenity of correct type
+        const index = Math.floor(Math.random() * relevantAmenities.length); 
+        const amenity = relevantAmenities[index];
+
+        // parse long/lat
+        return [
+            parseFloat(amenity[0]),
+            parseFloat(amenity[1])
+        ];
+    };
+
     const simLength = 120; // seconds
 
-    // 3 police units, 3 fd, 3 ambo
+    // 3 police units, 3 fd, 3 ambo 
+    // random unit locations
+    const raw = await fetch_file_contents("./data/amenities.json");
+    if (!raw) return undefined;
+
+    const amenities = JSON.parse(JSON.parse(raw).contents);
     const units: RecordUnit[] = [
         // police units
         {
@@ -24,7 +59,7 @@ export function generateSimulation(
             department: "police",
             occupants: 3,
             status: "Stationed",
-            location: [0, 0]
+            location: getRandomCoords("police") ?? [0, 0]
         },
         {
             unitId: 2,
@@ -32,7 +67,7 @@ export function generateSimulation(
             department: "police",
             occupants: 2,
             status: "Stationed",
-            location: [0, 0]
+            location: getRandomCoords("police") ?? [0, 0]
         },
         {
             unitId: 3,
@@ -40,7 +75,7 @@ export function generateSimulation(
             department: "police",
             occupants: 4,
             status: "Stationed",
-            location: [0, 0]
+            location: getRandomCoords("police") ?? [0, 0]
         },
         
         // ambulance units
@@ -50,7 +85,7 @@ export function generateSimulation(
             department: "ambulance",
             occupants: 2,
             status: "Stationed",
-            location: [0, 0]
+            location: getRandomCoords("hospital") ?? [0, 0]
         },
         {
             unitId: 5,
@@ -58,7 +93,7 @@ export function generateSimulation(
             department: "ambulance",
             occupants: 3,
             status: "Stationed",
-            location: [0, 0]
+            location: getRandomCoords("hospital") ?? [0, 0]
         },
         {
             unitId: 6,
@@ -66,7 +101,7 @@ export function generateSimulation(
             department: "ambulance",
             occupants: 2,
             status: "Stationed",
-            location: [0, 0]
+            location: getRandomCoords("hospital") ?? [0, 0]
         },
 
         // fire department
@@ -76,7 +111,7 @@ export function generateSimulation(
             department: "fire",
             occupants: 4,
             status: "Stationed",
-            location: [0, 0]
+            location: getRandomCoords("fire_station") ?? [0, 0]
         },
         {
             unitId: 8,
@@ -84,7 +119,7 @@ export function generateSimulation(
             department: "fire",
             occupants: 3,
             status: "Stationed",
-            location: [0, 0]
+            location: getRandomCoords("fire_station") ?? [0, 0]
         },
         {
             unitId: 9,
@@ -92,7 +127,7 @@ export function generateSimulation(
             department: "fire",
             occupants: 5,
             status: "Stationed",
-            location: [0, 0]
+            location: getRandomCoords("fire_station") ?? [0, 0]
         }
     ];
 
@@ -166,7 +201,7 @@ export function generateSimulation(
     };
 
     // return actual simulation object
-    return {
+    const val = {
         map: map,
         units: units,
         scenes: randomScenes,
@@ -179,4 +214,5 @@ export function generateSimulation(
             )
         ]
     } as Simulation;
+    return val;
 }

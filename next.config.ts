@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     serverActions: {
+      bodySizeLimit: '100mb',
       allowedOrigins: ['effective-space-doodle-v4gv6wgjpqq266vw-3000.app.github.dev'],
     },
   },

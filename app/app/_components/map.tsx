@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Section from "./section";
+import { Simulation } from "@/types/simulation";
 
 
 // overlay image urls
@@ -46,9 +47,11 @@ function disabled_polygon(bbox: [number, number, number, number]) {
 // map component
 export default function Map(
     {
+        simulation,
         center,
         bbox
     }: {
+        simulation: Simulation,
         center: [number, number];
         bbox: [number, number, number, number]
     }
@@ -125,6 +128,39 @@ export default function Map(
                     "fill-opacity": 1,
                 },
             });
+
+
+            // add unit and scene overlays
+            for (const unit of simulation.units) {
+                const sourceId = `${unit.department}-unit-${unit.unitId}`;
+
+                map.addSource(sourceId, {
+                    type: "geojson",
+                    data: {
+                        type: "Feature",
+                        properties: {
+                            name: `${unit.department} Unit ${unit.unitId}`
+                        },
+                        geometry: {
+                            type: "Point",
+                            coordinates: unit.location
+                        }
+                    }
+                });
+
+                
+                map.addLayer({
+                    id: `${sourceId}-layer`,
+                    type: 'circle',
+                    source: sourceId,
+                    paint: {
+                        "circle-radius": 7,
+                        "circle-color": "#fff",
+                        "circle-stroke-width": 2,
+                        "circle-stroke-color": "#000"
+                    }
+                })
+            }
 
 
         }

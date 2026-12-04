@@ -39,6 +39,7 @@ const Content = (
             <Scenes data={simulation.scenes} />
             <Call data={simulation.calls} />
             <MapComponent 
+                simulation={simulation}
                 center={
                     [
                         (simulation.map.bbox[0] + simulation.map.bbox[2]) / 2,
@@ -64,7 +65,6 @@ const Content = (
                     );
 
                     const route = tGraph.getPath();
-                    console.log(route);
                 }
             } className="fixed bottom-4 right-4 rounded-md hover:cursor-pointer bg-zinc-200/10 px-4 py-2 hover:bg-zinc-200/40">
                 <p>Calculate Shortest Path</p>
@@ -103,6 +103,7 @@ const SetupMenu = () => {
         const map: Map = {
             id: 1,
             url: "https://github.com/tactordev/eds",
+            name: locationPathNames[location],
             unit_positions: [], 
             scene_positions: [],
             activeRoutes: [],
@@ -114,12 +115,13 @@ const SetupMenu = () => {
 
 
         // define simulation
-        const simulation: Simulation = generateSimulation(
-            { map: map }
+        const rawSim: Simulation | undefined = await generateSimulation(
+            { rawMap: JSON.stringify(map) }
         );
+        // const simulation = JSON.parse(rawSim) as Simulation;
 
         // update state
-        setSim(simulation);
+        setSim(rawSim);
         setIsSim(true);
     };
 
