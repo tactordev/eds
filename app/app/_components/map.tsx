@@ -143,7 +143,7 @@ export default function Map(
                         },
                         geometry: {
                             type: "Point",
-                            coordinates: unit.location
+                            coordinates: [unit.location[1], unit.location[0]]
                         }
                     }
                 });
