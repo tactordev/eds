@@ -148,15 +148,18 @@ export default function Map(
                     }
                 });
 
-                
+                const color = unit.department === "police" ? "#4e8afa"
+                            : unit.department === "ambulance"  ? "#ebdddd"
+                            : "#e25454";
+                console.log(color);
                 map.addLayer({
                     id: `${sourceId}-layer`,
                     type: 'circle',
                     source: sourceId,
                     paint: {
                         "circle-radius": 7,
-                        "circle-color": "#fff",
-                        "circle-stroke-width": 2,
+                        "circle-color": color,
+                        "circle-stroke-width": 1,
                         "circle-stroke-color": "#000"
                     }
                 })
