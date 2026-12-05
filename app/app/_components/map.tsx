@@ -4,6 +4,7 @@ import { Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Section from "./section";
 import { Simulation } from "@/types/simulation";
+import { RecordUnit } from "@/types/units";
 
 
 // overlay image urls
@@ -47,11 +48,11 @@ function disabled_polygon(bbox: [number, number, number, number]) {
 // map component
 export default function Map(
     {
-        simulation,
+        units,
         center,
         bbox
     }: {
-        simulation: Simulation,
+        units: RecordUnit[],
         center: [number, number];
         bbox: [number, number, number, number]
     }
@@ -131,7 +132,7 @@ export default function Map(
 
 
             // add unit and scene overlays
-            for (const unit of simulation.units) {
+            for (const unit of units) {
                 const sourceId = `${unit.department}-unit-${unit.unitId}`;
 
                 map.addSource(sourceId, {

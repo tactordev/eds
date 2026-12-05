@@ -19,6 +19,8 @@ import { locations } from "@/types/map";
 import { osm_convert } from "@/lib/actions";
 import { MultiDirectedGraph } from "graphology";
 import { GraphTraversal } from "@/types/graph";
+import SimulationHook from "./_components/simulation";
+import { timeify } from "@/lib/formatters";
 
 const MapComponent = dynamic(() => import("./_components/map"), {
     ssr: false
@@ -32,14 +34,19 @@ const Content = (
         simulation: Simulation
     }
 ) => {
-    
+    const {
+        data,
+        link
+    } = SimulationHook(simulation);
+
+
     // frontend
     return (
         <div className="fixed top-0 left-0 w-screen h-screen grid grid-cols-3 grid-rows-2">
-            <Scenes data={simulation.scenes} />
-            <Call data={simulation.calls} />
+            <Scenes data={data.scenes} />
+            <Call data={data.calls} />
             <MapComponent 
-                simulation={simulation}
+                units={data.units}
                 center={
                     [
                         (simulation.map.bbox[0] + simulation.map.bbox[2]) / 2,
@@ -48,26 +55,11 @@ const Content = (
                 }
                 bbox={simulation.map.bbox}
             />
-            <Units data={simulation.units} />
-            <Cad data={simulation.cadLogs} />
+            <Units data={data.units} />
+            <Cad data={data.logs} />
             
-            <div onClick={
-                () => {
-                    const start = "165542234";
-                    const end = "13517098508";
-
-                    const tGraph = new GraphTraversal(
-                        start,
-                        end,
-                        simulation.map.graph,
-                        0,
-                        0
-                    );
-
-                    const route = tGraph.getPath();
-                }
-            } className="fixed bottom-4 right-4 rounded-md hover:cursor-pointer bg-zinc-200/10 px-4 py-2 hover:bg-zinc-200/40">
-                <p>Calculate Shortest Path</p>
+            <div className="fixed select-none bottom-4 right-4 rounded-md hover:cursor-pointer bg-zinc-200/10 px-4 py-2 hover:bg-zinc-200/40">
+                <p className="font-mono">{ timeify(data.time.count) }</p>
             </div>
         </div>
     ) 

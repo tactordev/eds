@@ -12,6 +12,6 @@ export type Simulation = {
     calls: Caller[],
     cadLogs: CADLog[],
     secondsElapsed: number,
-    sceneTimings: [number, RecordScene][]
+    sceneTimings: { time: number, id: number }[]
 };
 

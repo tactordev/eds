@@ -210,7 +210,7 @@ export async function generateSimulation(
         secondsElapsed: 0,
         sceneTimings: [
             ...randomScenes.map(
-                (value: RecordScene, index: number) => ([value.startTime, value] as [number, RecordScene])
+                (value: RecordScene, index: number) => ({ time: value.startTime, id: value.sceneId })
             )
         ]
     } as Simulation;
