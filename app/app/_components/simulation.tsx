@@ -3,7 +3,8 @@ import { Caller } from "@/types/call";
 import { RecordScene } from "@/types/scenes";
 import { Simulation } from "@/types/simulation";
 import { RecordUnit } from "@/types/units";
-import { useEffect, useReducer, useState } from "react"
+import { timingSafeEqual } from "crypto";
+import { useEffect, useReducer, useRef, useState } from "react"
 
 
 export default function SimulationHook(
@@ -18,29 +19,45 @@ export default function SimulationHook(
     const [calls, setCalls] = useState<Caller[]>(simulation.calls);
 
     // scenes
-    const [scenes, setScenes] = useState<RecordScene[]>(simulation.scenes);
+    const [scenes, setScenes] = useState<RecordScene[]>(simulation.scenes.filter((scene) => scene.startTime === 0));
 
     // units
     const [units, setUnits] = useState<RecordUnit[]>(simulation.units);
 
 
     // timing logic
-    const [time, increment] = useReducer((state) => { return { count: state.count + 1} }, { count: 0 });
-    const [sceneTimings, setSceneTimings] = useState<{ id: Number; time: Number; }[]>(simulation.sceneTimings);
+    const [time, increment] = useReducer((state) => { return state + 1; }, 0);
+    const [sceneTimings, setSceneTimings] = useState<{ id: number; time: number; }[]>(simulation.sceneTimings);
+    const completedScenes = useRef<Set<number>>(new Set());
 
     // simulation logic
     useEffect(() => {
+        const updateScenes = (time: number) => {
+            // add new scenes
+            console.log(time)
+            for (const timing of sceneTimings) {
+                if (time > timing.time && !completedScenes.current?.has(timing.id)) {
+                    const val = simulation.scenes.find((scene) => scene.sceneId = timing.id);
+                    val ? setScenes([...scenes, val]) : null;
+                }
+            }
+        }
+
+        // local time because a state won't update within an increment/useEffect
+        let localTime = 0;
 
         // simulation tick logic
         const interval = setInterval(() => {
+            localTime++;
             // increment timer
             increment();
 
-            // 
+            updateScenes(localTime);
+            // updateCalls();
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [])
+    }, []);
 
     // categorised return
     return {

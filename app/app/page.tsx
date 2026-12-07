@@ -59,7 +59,7 @@ const Content = (
             <Cad data={data.logs} />
             
             <div className="fixed select-none bottom-4 right-4 rounded-md hover:cursor-pointer bg-zinc-200/10 px-4 py-2 hover:bg-zinc-200/40">
-                <p className="font-mono">{ timeify(data.time.count) }</p>
+                <p className="font-mono">{ timeify(data.time) }</p>
             </div>
         </div>
     ) 
