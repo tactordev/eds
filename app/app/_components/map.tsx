@@ -144,7 +144,7 @@ export default function Map(
                         },
                         geometry: {
                             type: "Point",
-                            coordinates: [unit.location[1], unit.location[0]]
+                            coordinates: [unit.location_coords[1], unit.location_coords[0]]
                         }
                     }
                 });

@@ -6,6 +6,11 @@ import { RecordUnit } from "@/types/units";
 import { timingSafeEqual } from "crypto";
 import { useEffect, useReducer, useRef, useState } from "react"
 
+type Routes = {
+    start: string;
+    end: string;
+    nodes: string[];
+}
 
 export default function SimulationHook(
     simulation: Simulation
@@ -23,6 +28,7 @@ export default function SimulationHook(
 
     // units
     const [units, setUnits] = useState<RecordUnit[]>(simulation.units);
+    const [routes, setRoutes] = useState<Routes[]>([]);
 
 
     // timing logic
@@ -34,7 +40,6 @@ export default function SimulationHook(
     useEffect(() => {
         const updateScenes = (time: number) => {
             // add new scenes
-            console.log(time)
             for (const timing of sceneTimings) {
                 if (time > timing.time && !completedScenes.current?.has(timing.id)) {
                     const val = simulation.scenes.find((scene) => scene.sceneId = timing.id);

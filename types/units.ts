@@ -8,6 +8,7 @@ export interface RecordUnit {
     department: UnitType;
     occupants: number;
     status: string;
-    location: number[]
+    location_coords: number[];
+    location_name: string;
 }
 

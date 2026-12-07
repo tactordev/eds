@@ -1,4 +1,4 @@
-import { ChevronDown, Clock, Hash, IdCard, Info, ListSortDescending, ShieldUser, Users, UserSearch } from "lucide-react";
+import { ChevronDown, Clock, Hash, IdCard, Info, ShieldUser, Users, UserSearch } from "lucide-react";
 import Section from "./section";
 import { RecordUnit } from "@/types/units";
 import { title } from "@/lib/formatters";
@@ -60,41 +60,6 @@ function FilterBar() {
     )
 }
 
-
-const testData: RecordUnit[] = [
-    {
-        unitId: 1,
-        callsign: "1L-4A1",
-        department: "police",
-        status: "On-scene at #1",
-        occupants: 2,
-        location: [0, 0]
-    },
-    {
-        unitId: 2,
-        callsign: "1T-211",
-        department: "ambulance",
-        status: "On-scene at #1",
-        occupants: 2,
-        location: [0, 0]
-    },
-    {
-        unitId: 3,
-        callsign: "4D-12",
-        department: "fire",
-        status:" On-scene at #1",
-        occupants: 5,
-        location: [0, 0]
-    },
-    {
-        unitId: 4,
-        callsign: "4D-8",
-        department: "fire",
-        status: "On standby",
-        occupants: 4,
-        location: [0, 0]
-    }
-]
 function Record(
     {
         data
