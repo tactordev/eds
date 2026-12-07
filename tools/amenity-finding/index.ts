@@ -19,7 +19,7 @@ const genJsons = async () => {
         
         // loop through elements
         console.log("Finding relevant elements...")
-        const review: Record<string, "police" | "fire_station" | "hospital"> = {};
+        const review: Record<string, { id: string; name: string; type: "police" | "fire_station" | "hospital"; }> = {};
         for (const element of data["elements"]) {
 
             // if no tags, skip
@@ -37,7 +37,8 @@ const genJsons = async () => {
                 }
                 
                 // add amenities to the review
-                review[`${element.lat}//${element.lon}`] = element.tags.amenity;
+                console.log(element);
+                review[`${element.lat}//${element.lon}`] = { id: element.id, type: element.tags.amenity, name: element.tags.name };
             }
         }
 

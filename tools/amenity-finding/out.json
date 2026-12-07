@@ -1,1 +1,1 @@
-{"london-uk":{"51.5024485//-0.1108039":"police","51.5145533//-0.1299683":"hospital","51.5145501//-0.1300121":"hospital","51.5079598//-0.1272706":"police"}}
+{"london-uk":{"51.5024485//-0.1108039":{"id":409888612,"type":"police","name":"British Transport Police"},"51.5145533//-0.1299683":{"id":12873245976,"type":"hospital","name":"Until SOHO"},"51.5145501//-0.1300121":{"id":12886273770,"type":"hospital","name":"Tunica Diagnostics"},"51.5079598//-0.1272706":{"id":14305712701,"type":"police","name":"Former smallest police station of England"}}}
