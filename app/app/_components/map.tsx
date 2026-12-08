@@ -49,10 +49,12 @@ function disabled_polygon(bbox: [number, number, number, number]) {
 export default function Map(
     {
         units,
+        setUnitPane,
         center,
         bbox
     }: {
         units: RecordUnit[],
+        setUnitPane: (unit_id: number | null) => void;
         center: [number, number];
         bbox: [number, number, number, number]
     }
@@ -152,7 +154,6 @@ export default function Map(
                 const color = unit.department === "police" ? "#4e8afa"
                             : unit.department === "ambulance"  ? "#ebdddd"
                             : "#e25454";
-                console.log(color);
                 map.addLayer({
                     id: `${sourceId}-layer`,
                     type: 'circle',
@@ -163,8 +164,17 @@ export default function Map(
                         "circle-stroke-width": 1,
                         "circle-stroke-color": "#000"
                     }
+                });
+
+                map.on("click", `${sourceId}-layer`, (e) => {
+                    const features = e.features;
+                    if (!features || features.length === 0) return;
+
+                    const feature = features[0];
+                    setUnitPane(parseInt(feature.properties.name.split("Unit ")[1]));
                 })
             }
+
 
 
         }

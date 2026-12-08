@@ -34,6 +34,7 @@ const Content = (
         simulation: Simulation
     }
 ) => {
+    const [unitPane, setUnitPane] = useState<number | null>(null);
     const {
         data,
         link
@@ -47,6 +48,7 @@ const Content = (
             <Call data={data.calls} />
             <MapComponent 
                 units={data.units}
+                setUnitPane={setUnitPane}
                 center={
                     [
                         (simulation.map.bbox[0] + simulation.map.bbox[2]) / 2,
@@ -55,7 +57,11 @@ const Content = (
                 }
                 bbox={simulation.map.bbox}
             />
-            <Units data={data.units} />
+            <Units
+                data={data.units}
+                unitPane={unitPane}
+                setUnitPane={setUnitPane}
+            />
             <Cad data={data.logs} />
             
             <div className="fixed select-none bottom-4 right-4 rounded-md hover:cursor-pointer bg-zinc-200/10 px-4 py-2 hover:bg-zinc-200/40">
