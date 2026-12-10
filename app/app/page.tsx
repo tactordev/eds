@@ -19,7 +19,7 @@ import { locations } from "@/types/map";
 import { osm_convert } from "@/lib/actions";
 import { MultiDirectedGraph } from "graphology";
 import { GraphTraversal } from "@/types/graph";
-import SimulationHook from "./_components/simulation";
+import SimulationHook, { Routes } from "./_components/simulation";
 import { timeify } from "@/lib/formatters";
 
 const MapComponent = dynamic(() => import("./_components/map"), {
@@ -56,6 +56,8 @@ const Content = (
                     ]
                 }
                 bbox={simulation.map.bbox}
+                graph={simulation.map.raw_graph ?? {}}
+                setRoutes={(route: Routes) => { link.setRoutes([...data.routes, route])}}
             />
             <Units
                 data={data.units}

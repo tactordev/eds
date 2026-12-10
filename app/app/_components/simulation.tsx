@@ -4,10 +4,15 @@ import { RecordScene } from "@/types/scenes";
 import { Simulation } from "@/types/simulation";
 import { RecordUnit } from "@/types/units";
 import { timingSafeEqual } from "crypto";
+import { MultiDirectedGraph } from "graphology";
 import { useEffect, useReducer, useRef, useState } from "react"
 
-type Routes = {
+export type Routes = {
+    involved_unit: number;
     start: string;
+    cur_node: string;
+    node_duration: number;
+    time_started_moving: number; // for tracking when to next move it
     end: string;
     nodes: string[];
 }
@@ -36,8 +41,12 @@ export default function SimulationHook(
     const [sceneTimings, setSceneTimings] = useState<{ id: number; time: number; }[]>(simulation.sceneTimings);
     const completedScenes = useRef<Set<number>>(new Set());
 
-    // simulation logic
+    // multiple useEffect hooks for each part of the simulation
+
+    // scene updating
     useEffect(() => {
+        let localTime = 0; 
+
         const updateScenes = (time: number) => {
             // add new scenes
             for (const timing of sceneTimings) {
@@ -46,23 +55,86 @@ export default function SimulationHook(
                     val ? setScenes([...scenes, val]) : null;
                 }
             }
-        }
+        };
 
-        // local time because a state won't update within an increment/useEffect
-        let localTime = 0;
-
-        // simulation tick logic
         const interval = setInterval(() => {
             localTime++;
-            // increment timer
             increment();
 
             updateScenes(localTime);
-            // updateCalls();
         }, 1000);
 
         return () => clearInterval(interval);
-    }, []);
+    }, [scenes]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            const graph = MultiDirectedGraph.from(simulation.map.graph);
+            if (routes.length > 0) {
+                const time = new Date().getTime();
+                let new_routes: Routes[] = [];
+                for (const route of routes) {
+                    if (time < (route.time_started_moving + (route.node_duration / 10))) {
+                        new_routes.push(route);
+                        continue;
+                    }
+
+                    if (route.nodes.length - route.nodes.indexOf(route.cur_node) <= 1) {
+                        // handle end node logic
+
+                        continue // for now
+                    };
+
+
+                    const next_node = route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 1];
+                    const next_next_node = route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 2];
+                    const next_node_obj = graph.getNodeAttributes(next_node);
+                    const next_next_node_obj = graph.getNodeAttributes(next_next_node);
+
+                    // get next node duration
+                    const outgoing = graph.outEdges(next_node, next_next_node);
+                    const shortest = outgoing.reduce((prev, cur) => {
+                        const previous = graph.getEdgeAttributes(prev).length;
+                        const current_it = graph.getEdgeAttributes(cur).length;
+
+                        return previous < current_it ? prev : cur;
+                    });
+                    
+                    // update unit location on map
+                    let unit_to_change = units.find((unit) => unit.unitId === route.involved_unit);
+                    if (!unit_to_change) continue;
+                    unit_to_change.location_coords = [next_node_obj.y, next_node_obj.x];
+                    const rest = units.filter((unit) => unit.unitId !== route.involved_unit);
+                    
+                    setUnits(
+                        [
+                            ...rest,
+                            unit_to_change
+                        ]
+                    );
+                    const new_route = {
+                        involved_unit: route.involved_unit,
+                        start: route.start,
+                        cur_node: route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 1],
+                        node_duration: graph.getEdgeAttributes(shortest).length,
+                        end: route.end,
+                        time_started_moving: time,
+                        nodes: route.nodes
+                    } as Routes;
+                    new_routes.push(new_route);
+
+
+                    console.log("Updated unit & its position...");
+                        
+                }   
+                
+                setRoutes(new_routes);
+            }
+
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [routes, simulation.map.graph]);
 
     // categorised return
     return {
@@ -72,9 +144,10 @@ export default function SimulationHook(
             calls: calls,
             units: units,
             logs: logs,
+            routes: routes,
         },
         link: {
-
+            setRoutes
         }
     };
 }

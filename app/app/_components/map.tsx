@@ -1,10 +1,14 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { GeoJSONSource, Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Section from "./section";
-import { Simulation } from "@/types/simulation";
 import { RecordUnit } from "@/types/units";
+import { MultiDirectedGraph } from "graphology";
+import { Attributes, SerializedGraph } from "graphology-types";
+import { GraphTraversal } from "@/types/graph";
+import { Routes } from "./simulation";
+import { nodePgCodecs } from "drizzle-orm/node-postgres";
 
 
 // overlay image urls
@@ -45,31 +49,64 @@ function disabled_polygon(bbox: [number, number, number, number]) {
     ];
 }
 
+function get_closest_node(
+    graph: MultiDirectedGraph,
+    lat: number,
+    long: number
+) {
+    // cur nearest node
+    let nearest: string | null = null;
+    // min distance found
+    let distance = Number.POSITIVE_INFINITY;
+
+    graph.forEachNode((node, attributes) => {
+        const dist = Math.sqrt(
+            Math.pow(lat - attributes.y, 2)
+            + Math.pow(long - attributes.x, 2)
+        );
+
+        if (dist < distance) {
+            distance = dist;
+            nearest = node;
+        }
+    });
+
+    return nearest;
+}
+
 // map component
 export default function Map(
     {
         units,
         setUnitPane,
         center,
-        bbox
+        bbox,
+        graph,
+        setRoutes
     }: {
         units: RecordUnit[],
         setUnitPane: (unit_id: number | null) => void;
         center: [number, number];
-        bbox: [number, number, number, number]
+        bbox: [number, number, number, number];
+        graph: object;
+        setRoutes: (route: Routes) => void;
     }
 ) {
+
     // component references
     const containerRef = useRef<HTMLDivElement | null>(null);
     const mapRef = useRef<MapLibreMap | null>(null);
+    const mDGraph = useMemo(() => MultiDirectedGraph.from(graph as SerializedGraph<Attributes, Attributes, Attributes>), [graph]);
+    const unitsRef = useRef(units);
 
+    // load base map
     useEffect(() => {
         if (!containerRef.current) return;
+        let curUnit: number | null = null;
 
         // add overlays to map
-        const addOverlays = async (map: MapLibreMap) => {
+        const addBaseOverlays = async (map: MapLibreMap) => {
             const disabledArea = await map.loadImage(overlays['disabled-area']);
-
 
             // disabled area overlay
             map.addImage('disabled-area', disabledArea.data, {
@@ -121,6 +158,7 @@ export default function Map(
                 },
             });
 
+            
             // disabled area fill
             map.addLayer({
                 id: "disabled-area-fill",
@@ -132,11 +170,55 @@ export default function Map(
                 },
             });
 
+            // check for interaction with map (e.g. dispatching units)
+            map.on("click", (e) => {
+                // get relevant unit
+                const unit = units.find((unit) => unit.unitId === curUnit);
+                if (!unit) return;
+                
+                // find node nearest to user's click
+                const nearest = get_closest_node(mDGraph, e.lngLat.lat, e.lngLat.lng);
+                // get node nearest to selected unit
+                const unit_node = get_closest_node(mDGraph, unit.location_coords[0] , unit.location_coords[1]);
+
+                if (!unit_node || !nearest) return;
+
+                // graph traversal
+                const graphT = new GraphTraversal(
+                    unit_node,
+                    nearest,
+                    mDGraph,
+                    0,
+                    0                  
+                );
+                const route = graphT.getPath();
+                if (!Array.isArray(route) || !route.every(item => typeof item === "string")) {
+                    return  
+                };
+                
+                const outgoing_ids = mDGraph.outEdges(unit_node, route[1]);
+                const shortest = outgoing_ids.reduce((prev, cur) => mDGraph.getEdgeAttributes(cur).length < mDGraph.getEdgeAttributes(prev).length ? cur : prev);
+                const shortest_weight = mDGraph.getEdgeAttributes(shortest).length;
+                setRoutes(
+                    {
+                        involved_unit: curUnit!,
+                        start: unit_node,
+                        end: nearest,
+                        cur_node: unit_node,
+                        node_duration: parseFloat(shortest_weight),
+                        time_started_moving: new Date().getTime(),
+                        nodes: route as string[]
+                    }
+                );
+
+            });
+
 
             // add unit and scene overlays
             for (const unit of units) {
                 const sourceId = `${unit.department}-unit-${unit.unitId}`;
 
+                // create polygon (circle)
                 map.addSource(sourceId, {
                     type: "geojson",
                     data: {
@@ -151,9 +233,12 @@ export default function Map(
                     }
                 });
 
+                // choose colour for unit
                 const color = unit.department === "police" ? "#4e8afa"
                             : unit.department === "ambulance"  ? "#ebdddd"
                             : "#e25454";
+
+                // add polygon to the map
                 map.addLayer({
                     id: `${sourceId}-layer`,
                     type: 'circle',
@@ -166,17 +251,18 @@ export default function Map(
                     }
                 });
 
+
+                // check for clicks on the polygons
                 map.on("click", `${sourceId}-layer`, (e) => {
                     const features = e.features;
+
                     if (!features || features.length === 0) return;
 
                     const feature = features[0];
                     setUnitPane(parseInt(feature.properties.name.split("Unit ")[1]));
+                    curUnit = parseInt(feature.properties.name.split("Unit ")[1]);
                 })
             }
-
-
-
         }
 
         // worker for the map
@@ -191,12 +277,54 @@ export default function Map(
             zoom: 14
         });
 
-        map.once("load", () => addOverlays(map));
+        map.once("load", () => addBaseOverlays(map));
 
         mapRef.current = map;
 
         return () => map.remove();
-    }, []);
+    }, [])
+
+
+    // update scene overlays
+    useEffect(() => {
+
+    }, [])
+
+    // update unit overlays
+    useEffect(() => {    
+        if (!mapRef.current) return;
+
+        const map: MapLibreMap = mapRef.current;
+        const overlays = (map: MapLibreMap) => {
+
+            for (const unit of units) {
+                // get source
+                const sourceId = `${unit.department}-unit-${unit.unitId}`;
+                const source: GeoJSONSource | undefined = map.getSource(sourceId);
+                if (!source) continue;
+
+                // update source information
+                source.setData({
+                    type: "Feature",
+                    properties: {
+                        name: `${unit.department} Unit ${unit.unitId}`,
+                    },
+                    geometry: {
+                        type: "Point",
+                        coordinates: [
+                            unit.location_coords[1],
+                            unit.location_coords[0]
+                        ]
+                    }
+                });
+
+
+            }
+        };
+
+        map.style.loaded() ? overlays(map) : map.once("load", () => overlays(map));
+
+    }, [mapRef, units]);
 
     return <Section title="Map">
         <div
