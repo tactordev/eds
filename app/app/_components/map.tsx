@@ -261,9 +261,8 @@ export default function Map(
 
                     if (!features || features.length === 0) return;
 
-                    const feature = features[0];
-                    setUnitPane(parseInt(feature.properties.name.split("Unit ")[1]));
-                    curUnit = parseInt(feature.properties.name.split("Unit ")[1]);
+                    setUnitPane(parseInt(String(unit.unitId)));
+                    curUnit = unit.unitId;
                 })
             }
         }

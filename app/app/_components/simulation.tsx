@@ -111,11 +111,10 @@ export default function SimulationHook(
                         // or end of route
                         continue;
                     }
-                    
+
                     const next_node = route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 1];
                     const next_next_node = route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 2];
                     const next_node_obj = graph.getNodeAttributes(next_node);
-                    const next_next_node_obj = graph.getNodeAttributes(next_next_node);
 
                     // get next node duration
                     const outgoing = graph.outEdges(next_node, next_next_node);
