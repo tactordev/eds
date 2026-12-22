@@ -110,12 +110,32 @@ export default function SimulationHook(
                     if (cur_index === -1 || cur_index >= route.nodes.length - 1) {
                         // value doesn't exist
                         // or end of route
+                        setRoutes(prev => [...prev]);
                         continue;
                     }
 
                     const next_node = route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 1];
-                    const next_next_node = route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 2];
                     const next_node_obj = graph.getNodeAttributes(next_node);
+                    
+                    // logic for penultimate node
+                    if (cur_index >= route.nodes.length - 2) {
+                        setUnits(
+                            prev => prev.map(unit =>
+                                unit.unitId === route.involved_unit ?
+                                    {
+                                        ...unit,
+                                        location_coords: [next_node_obj.y, next_node_obj.x]
+                                    }
+
+                                : unit
+                            )
+                        );
+                        continue;
+                    }
+                    
+                    // logic for other routes
+                    const next_next_node = route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 2];
+                    if (!next_node || !next_next_node) continue;
 
                     // get next node duration
                     const outgoing = graph.outEdges(next_node, next_next_node);
@@ -162,7 +182,7 @@ export default function SimulationHook(
                 setRoutes(new_routes);
             }
 
-        }, 1000);
+        }, 100);
 
         return () => clearInterval(interval);
     }, [routes, simulation.map.graph]);
