@@ -254,6 +254,9 @@ export default function Map(
 
                 // check for clicks on the polygons
                 map.on("click", `${sourceId}-layer`, (e) => {
+                    e.preventDefault();
+                    e.originalEvent.stopPropagation();
+
                     const features = e.features;
 
                     if (!features || features.length === 0) return;
