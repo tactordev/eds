@@ -178,6 +178,15 @@ export default function Map(
 
             // check for interaction with map (e.g. dispatching units)
             map.on("click", (e) => {
+                // check if a unit or poi was clicked
+                const unit_layers = unitsRef.current.map(
+                    unit => `${unit.department}-unit-${unit.unitId}-layer`
+                );
+
+                const features = map.queryRenderedFeatures(e.point, { layers: unit_layers });
+                if (features.length > 0) return; // clicked a unit
+
+                // otherwise continue to work out unit dispatch
                 // get relevant unit
                 const unit = unitsRef.current.find((unit) => unit.unitId === curUnit);
                 if (!unit) return;
@@ -260,9 +269,6 @@ export default function Map(
 
                 // check for clicks on the polygons
                 map.on("click", `${sourceId}-layer`, (e) => {
-                    e.preventDefault();
-                    e.originalEvent.stopPropagation();
-
                     const features = e.features;
 
                     if (!features || features.length === 0) return;

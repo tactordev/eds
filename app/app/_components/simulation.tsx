@@ -86,7 +86,7 @@ export default function SimulationHook(
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [scenes]);
+    }, []);
 
     useEffect(() => {
         const interval = setInterval(() => {
