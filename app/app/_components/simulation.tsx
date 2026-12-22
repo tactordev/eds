@@ -105,7 +105,13 @@ export default function SimulationHook(
                         continue // for now
                     };
 
-
+                    const cur_index = route.nodes.findIndex((val) => val === route.cur_node);
+                    if (cur_index === -1 || cur_index >= route.nodes.length - 1) {
+                        // value doesn't exist
+                        // or end of route
+                        continue;
+                    }
+                    
                     const next_node = route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 1];
                     const next_next_node = route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 2];
                     const next_node_obj = graph.getNodeAttributes(next_node);
