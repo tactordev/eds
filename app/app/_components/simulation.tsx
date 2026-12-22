@@ -35,7 +35,24 @@ export default function SimulationHook(
     const [units, setUnits] = useState<RecordUnit[]>(simulation.units);
     const [routes, setRoutes] = useState<Routes[]>([]);
     const addRoute = (route: Routes) => {
-        setRoutes(prev => [...prev, route]);
+        setRoutes(prev => {
+            const involved = route.involved_unit;
+            let already: boolean = false;
+            let index: number = 0;
+            
+            for (const prev_route of prev) {
+                if (prev_route.involved_unit === involved) {
+                    already = true;
+                    break;
+                }
+
+                index++;
+            }
+
+            if (!already) return [...prev, route];
+
+            return [...prev.slice(0, index), ...prev.slice(index + 1), route];
+        });
     };
 
 
@@ -119,7 +136,7 @@ export default function SimulationHook(
                             )
                     );
 
-                    
+
                     const new_route = {
                         involved_unit: route.involved_unit,
                         start: route.start,
