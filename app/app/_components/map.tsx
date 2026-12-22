@@ -99,6 +99,12 @@ export default function Map(
     const mDGraph = useMemo(() => MultiDirectedGraph.from(graph as SerializedGraph<Attributes, Attributes, Attributes>), [graph]);
     const unitsRef = useRef(units);
 
+    // update refs
+    useEffect(() => {
+        unitsRef.current = units;
+    }, [units]);
+
+
     // load base map
     useEffect(() => {
         if (!containerRef.current) return;
@@ -173,7 +179,7 @@ export default function Map(
             // check for interaction with map (e.g. dispatching units)
             map.on("click", (e) => {
                 // get relevant unit
-                const unit = units.find((unit) => unit.unitId === curUnit);
+                const unit = unitsRef.current.find((unit) => unit.unitId === curUnit);
                 if (!unit) return;
                 
                 // find node nearest to user's click
