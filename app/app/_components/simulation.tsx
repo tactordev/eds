@@ -34,6 +34,9 @@ export default function SimulationHook(
     // units
     const [units, setUnits] = useState<RecordUnit[]>(simulation.units);
     const [routes, setRoutes] = useState<Routes[]>([]);
+    const addRoute = (route: Routes) => {
+        setRoutes(prev => [...prev, route]);
+    };
 
 
     // timing logic
@@ -147,7 +150,7 @@ export default function SimulationHook(
             routes: routes,
         },
         link: {
-            setRoutes
+            addRoute
         }
     };
 }

@@ -57,7 +57,7 @@ const Content = (
                 }
                 bbox={simulation.map.bbox}
                 graph={simulation.map.raw_graph ?? {}}
-                setRoutes={(route: Routes) => { link.setRoutes([...data.routes, route])}}
+                setRoutes={link.addRoute}
             />
             <Units
                 data={data.units}
