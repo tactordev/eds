@@ -104,17 +104,22 @@ export default function SimulationHook(
                     });
                     
                     // update unit location on map
-                    let unit_to_change = units.find((unit) => unit.unitId === route.involved_unit);
-                    if (!unit_to_change) continue;
-                    unit_to_change.location_coords = [next_node_obj.y, next_node_obj.x];
-                    const rest = units.filter((unit) => unit.unitId !== route.involved_unit);
-                    
                     setUnits(
-                        [
-                            ...rest,
-                            unit_to_change
-                        ]
+                        prev => 
+                            prev.map(unit => 
+                                unit.unitId === route.involved_unit
+                                ? {
+                                    ...unit,
+                                    location_coords: [
+                                        next_node_obj.y,
+                                        next_node_obj.x
+                                    ]
+                                }
+                                : unit
+                            )
                     );
+
+                    
                     const new_route = {
                         involved_unit: route.involved_unit,
                         start: route.start,
