@@ -71,8 +71,9 @@ export default function SimulationHook(
             // add new scenes
             for (const timing of sceneTimings) {
                 if (time > timing.time && !completedScenes.current?.has(timing.id)) {
-                    const val = simulation.scenes.find((scene) => scene.sceneId = timing.id);
-                    val ? setScenes([...scenes, val]) : null;
+                    const val = simulation.scenes.find((scene) => scene.sceneId === timing.id);
+                    val ? setScenes(prev => [...prev, val]) : null;
+                    completedScenes.current.add(timing.id);
                 }
             }
         };
