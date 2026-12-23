@@ -1,6 +1,7 @@
 import { ChevronDown, Clock, Hash, ListSortDescending, UserSearch } from "lucide-react";
 import Section from "./section";
 import { RecordScene } from "@/types/scenes";
+import { useEffect, useState } from "react";
 
 
 interface FilterProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -68,6 +69,17 @@ function Record(
         data: RecordScene
     }
 ) {
+    const [timeElapse, setTimeElapsed] = useState<number>(0);
+    
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setTimeElapsed(prev => prev + 1);
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, []);
+
+
     return (
         <div className="grid grid-cols-120 w-full pb-1.5 border-b-1 border-zinc-300/10 items-center p-0 m-0">
             <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums">{ data.sceneId }</p>
@@ -78,7 +90,7 @@ function Record(
                     : <p className="font-mono text-zinc-300/80 text-sm px-2 col-span-60">No units attached.</p>
                 }
             </div>
-            <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums truncate">{ data.startTime } seconds</p>
+            <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums truncate">{ timeElapse } seconds</p>
         </div>
     )
 }
