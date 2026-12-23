@@ -227,7 +227,8 @@ export default function Map(
                         cur_node: unit_node,
                         node_duration: parseFloat(shortest_weight),
                         time_started_moving: new Date().getTime(),
-                        nodes: route as string[]
+                        nodes: route as string[],
+                        destination_type: "node"
                     }
                 );
 

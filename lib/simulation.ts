@@ -61,7 +61,7 @@ export async function generateSimulation(
             callsign: "1P-01",
             department: "police",
             occupants: 3,
-            status: "Stationed",
+            status: "STATIONED",
             ...getRandomCoords("police"),
         },
         {
@@ -69,7 +69,7 @@ export async function generateSimulation(
             callsign: "1P-02",
             department: "police",
             occupants: 2,
-            status: "Stationed",
+            status: "STATIONED",
             ...getRandomCoords("police")
         },
         {
@@ -77,7 +77,7 @@ export async function generateSimulation(
             callsign: "1P-03",
             department: "police",
             occupants: 4,
-            status: "Stationed",
+            status: "STATIONED",
             ...getRandomCoords("police")
         },
         
@@ -87,7 +87,7 @@ export async function generateSimulation(
             callsign: "1A-01",
             department: "ambulance",
             occupants: 2,
-            status: "Stationed",
+            status: "STATIONED",
             ...getRandomCoords("hospital")
         },
         {
@@ -95,7 +95,7 @@ export async function generateSimulation(
             callsign: "1A-02",
             department: "ambulance",
             occupants: 3,
-            status: "Stationed",
+            status: "STATIONED",
             ...getRandomCoords("hospital")
         },
         {
@@ -103,7 +103,7 @@ export async function generateSimulation(
             callsign: "1A-03",
             department: "ambulance",
             occupants: 2,
-            status: "Stationed",
+            status: "STATIONED",
             ...getRandomCoords("hospital")
         },
 
@@ -113,7 +113,7 @@ export async function generateSimulation(
             callsign: "1F-01",
             department: "fire",
             occupants: 4,
-            status: "Stationed",
+            status: "STATIONED",
             ...getRandomCoords("fire_station") 
         },
         {
@@ -121,7 +121,7 @@ export async function generateSimulation(
             callsign: "1F-02",
             department: "fire",
             occupants: 3,
-            status: "Stationed",
+            status: "STATIONED",
             ...getRandomCoords("fire_station") 
         },
         {
@@ -129,7 +129,7 @@ export async function generateSimulation(
             callsign: "1F-03",
             department: "fire",
             occupants: 5,
-            status: "Stationed",
+            status: "STATIONED",
             ...getRandomCoords("fire_station") 
         }
     ];

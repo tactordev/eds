@@ -3,7 +3,6 @@ import { Caller } from "@/types/call";
 import { RecordScene } from "@/types/scenes";
 import { Simulation } from "@/types/simulation";
 import { RecordUnit } from "@/types/units";
-import { timingSafeEqual } from "crypto";
 import { MultiDirectedGraph } from "graphology";
 import { useEffect, useReducer, useRef, useState } from "react"
 
@@ -15,6 +14,8 @@ export type Routes = {
     time_started_moving: number; // for tracking when to next move it
     end: string;
     nodes: string[];
+    destination_type: "node" | "scene";
+    destination_scene_id?: number;
 }
 
 export default function SimulationHook(
@@ -95,16 +96,24 @@ export default function SimulationHook(
                 const time = new Date().getTime();
                 let new_routes: Routes[] = [];
                 for (const route of routes) {
+                    if (route.nodes.length - route.nodes.indexOf(route.cur_node) <= 1) {
+                        console.log("End of route...");
+                        setRoutes(prev => prev.filter((val) => val.involved_unit !== route.involved_unit));
+                        setUnits(prev => prev.map(
+                            val => val.unitId === route.involved_unit ? {
+                                ...val,
+                                status: 
+                                    route.destination_type === "node" ? "HOLDING" : "ON_SCENE"
+                            } : val
+                        ));
+                        continue;
+                    };
+
+
                     if (time < (route.time_started_moving + (route.node_duration / 10))) {
                         new_routes.push(route);
                         continue;
                     }
-
-                    if (route.nodes.length - route.nodes.indexOf(route.cur_node) <= 1) {
-                        // handle end node logic
-
-                        continue // for now
-                    };
 
                     const cur_index = route.nodes.findIndex((val) => val === route.cur_node);
                     if (cur_index === -1 || cur_index >= route.nodes.length - 1) {
@@ -119,6 +128,19 @@ export default function SimulationHook(
                     
                     // logic for penultimate node
                     if (cur_index >= route.nodes.length - 2) {
+                        const new_route = {
+                            involved_unit: route.involved_unit,
+                            start: route.start,
+                            cur_node: route.nodes[route.nodes.findIndex((val) => val === route.cur_node) + 1],
+                            node_duration: 0,
+                            end: route.end,
+                            time_started_moving: time,
+                            nodes: route.nodes,
+                            destination_type: route.destination_type,
+                            destination_scene_id: route.destination_scene_id
+                        } as Routes;
+                        new_routes.push(new_route);
+
                         setUnits(
                             prev => prev.map(unit =>
                                 unit.unitId === route.involved_unit ?
@@ -156,7 +178,8 @@ export default function SimulationHook(
                                     location_coords: [
                                         next_node_obj.y,
                                         next_node_obj.x
-                                    ]
+                                    ],
+                                    status: "EN_ROUTE"
                                 }
                                 : unit
                             )
@@ -170,7 +193,9 @@ export default function SimulationHook(
                         node_duration: graph.getEdgeAttributes(shortest).length,
                         end: route.end,
                         time_started_moving: time,
-                        nodes: route.nodes
+                        nodes: route.nodes,
+                        destination_type: "node",
+                        destination_scene_id: route.destination_scene_id
                     } as Routes;
                     new_routes.push(new_route);
 
