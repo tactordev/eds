@@ -141,6 +141,18 @@ export async function generateSimulation(
     const randomScenes: RecordScene[] = [];
     const randomCalls: Caller[] = [];
 
+    // gen coordinates
+    // bbox (west, south, east, north)
+    const genCoordinates = (bbox: [number, number, number, number]) => {
+        const random_x = Math.random();
+        const random_y = Math.random();
+
+        const coordinates = [
+            bbox[0] + random_x * (bbox[2] - bbox[0]),
+            bbox[1] + random_y * (bbox[3] - bbox[1])
+        ]; // x, y
+        return coordinates;
+    }
     const genScene = (iteration: number, time: number) => {
         // generate a new random scene
         const randomIndex = Math.floor(Math.random() * (scenes.length));
@@ -149,10 +161,14 @@ export async function generateSimulation(
         if (!sceneValue) return undefined;
 
         return {
+            simId: 1,
             sceneId: iteration,
             type: sceneValue.type,
             startTime: time,
-            units: [] 
+            status: "Unresolved",
+            units: [],
+            location: genCoordinates(map.bbox),
+            evolveProb: Math.random()
         } as RecordScene;
     };
 
@@ -205,6 +221,7 @@ export async function generateSimulation(
 
     // return actual simulation object
     const val = {
+        simId: 1,
         map: map,
         units: units,
         scenes: randomScenes,

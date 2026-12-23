@@ -2,22 +2,16 @@ import { RecordUnit } from "./units";
 import { Caller } from "./call";
 
 export interface RecordScene {
+    simId: number;
     sceneId: number;
     type: SceneType;
     startTime: number;
-    units: RecordUnit[];
-}
-
-export interface Record extends RecordScene {
-    simId: number;
-    location: number[];
     status: string;
+    units: RecordUnit[];
+    location: number[];
     evolveProb: number;
-}
-
-export interface CallerInitiatedRecord extends Record {
-    caller: Caller;
-    callerTranscriptId: number;
+    caller?: Caller;
+    callerTranscriptId?: number;
 }
 
 export type SceneLocationTypes = "park" | "air" | "sea" | "store" | "bank" | "residential" | "business";

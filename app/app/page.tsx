@@ -35,6 +35,8 @@ const Content = (
     }
 ) => {
     const [unitPane, setUnitPane] = useState<number | null>(null);
+    const [scenePane, setScenePane] = useState<number | null>(null);
+    
     const {
         data,
         link
@@ -48,7 +50,9 @@ const Content = (
             <Call data={data.calls} />
             <MapComponent 
                 units={data.units}
+                scenes={data.scenes}
                 setUnitPane={setUnitPane}
+                setScenePane={setScenePane}
                 center={
                     [
                         (simulation.map.bbox[0] + simulation.map.bbox[2]) / 2,

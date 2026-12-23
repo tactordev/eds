@@ -9,6 +9,7 @@ import { Attributes, SerializedGraph } from "graphology-types";
 import { GraphTraversal } from "@/types/graph";
 import { Routes } from "./simulation";
 import { nodePgCodecs } from "drizzle-orm/node-postgres";
+import { RecordScene } from "@/types/scenes";
 
 
 // overlay image urls
@@ -78,14 +79,18 @@ function get_closest_node(
 export default function Map(
     {
         units,
+        scenes,
         setUnitPane,
+        setScenePane,
         center,
         bbox,
         graph,
         setRoutes
     }: {
-        units: RecordUnit[],
+        units: RecordUnit[];
+        scenes: RecordScene[];
         setUnitPane: (unit_id: number | null) => void;
+        setScenePane: (scene_id: number | null) => void;
         center: [number, number];
         bbox: [number, number, number, number];
         graph: object;
@@ -299,10 +304,70 @@ export default function Map(
     }, [])
 
 
-    // update scene overlays
+    // update/load scene overlays
     useEffect(() => {
+        if (!mapRef.current) return;
+        const map: MapLibreMap = mapRef.current;
 
-    }, [])
+        const load_scenes = (map: MapLibreMap) => {
+            const loaded_scenes = Object.keys(map.getStyle().sources).filter((key) => key.includes("scene"));
+
+            for (const scene of scenes) {
+                const sceneId = `${scene.sceneId}-scene-${scene.type}`;
+                const source: GeoJSONSource | undefined = map.getSource(sceneId);
+
+                // new scene, create source
+                if (!source) {
+                    map.addSource(sceneId, {
+                        type: "geojson",
+                        data: {
+                            type: "Feature",
+                            properties: {
+                                name: `Scene ${scene.sceneId} ${scene.type} ${scene.location}`
+                            },
+                            geometry: {
+                                type: "Point",
+                                coordinates: [...scene.location]
+                            }
+                        }
+                    });
+
+                    map.addLayer({
+                        id: `${sceneId}-layer`,
+                        type: 'symbol',
+                        source: sceneId,
+                        layout: {
+                            'text-field': '▼',
+                            'text-size': 24,
+                            'text-allow-overlap': true,
+                        },
+                        paint: {
+                            'text-color': '#9771ff',
+                            'text-halo-color': '#ffffff',
+                            'text-halo-width': 2
+                        }
+                    });
+
+                    map.on("click", `${sceneId}-layer`, (e) => {
+                        setScenePane(scene.sceneId);
+                    });
+                    continue;
+                }
+                
+                // remove scene from loaded ones
+                const index = loaded_scenes.indexOf(sceneId);
+                if (index !== -1) {
+                    loaded_scenes.splice(index, 1);
+                }
+            }
+
+            for (const loaded of loaded_scenes) {
+                map.removeSource(loaded);
+            }
+        }
+
+        map.style.loaded() ? load_scenes(map) : map.once("load", () => load_scenes(map));
+    }, [mapRef, scenes])
 
     // update unit overlays
     useEffect(() => {    
@@ -339,6 +404,7 @@ export default function Map(
         map.style.loaded() ? overlays(map) : map.once("load", () => overlays(map));
 
     }, [mapRef, units]);
+
 
     return <Section title="Map">
         <div
