@@ -46,7 +46,11 @@ const Content = (
     // frontend
     return (
         <div className="fixed top-0 left-0 w-screen h-screen grid grid-cols-3 grid-rows-2">
-            <Scenes data={data.scenes} />
+            <Scenes
+                data={data.scenes}
+                scenePane={scenePane}
+                setScenePane={setScenePane}
+            />
             <Call data={data.calls} />
             <MapComponent 
                 units={data.units}

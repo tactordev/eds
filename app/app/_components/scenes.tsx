@@ -1,4 +1,4 @@
-import { ChevronDown, Clock, Hash, ListSortDescending, UserSearch } from "lucide-react";
+import { ChevronDown, ChevronLeft, Clock, Hash, ListSortDescending, UserSearch } from "lucide-react";
 import Section from "./section";
 import { RecordScene } from "@/types/scenes";
 import { useEffect, useState } from "react";
@@ -107,15 +107,28 @@ function RecordList(
 
 export default function Scenes(
     {
-        data
+        data,
+        scenePane,
+        setScenePane
     }: {
-        data: RecordScene[]
+        data: RecordScene[];
+        scenePane: number | null;
+        setScenePane: (scene_id: number | null) => void;
     }
 ) {
     return (
         <Section className="gap-2" title="Scenes">
-            <FilterBar />
-            <RecordList data={data} />
+            { scenePane ? (
+                <div onClick={() => setScenePane(null)} className="flex flex-row group items-center gap-1 bg-zinc-200/5 hover:cursor-pointer hover:bg-zinc-200/10 transition-colors duration-200 rounded-md w-fit px-2 py-1">
+                    <ChevronLeft className="w-4 h-4 text-zinc-200/80 group-hover:text-zinc-200" />
+                    <p className="text-sm text-zinc-200/80 group-hover:text-zinc-200">Back</p>
+                </div>
+            ) : (
+                <div>
+                    <FilterBar />
+                    <RecordList data={data} />
+                </div>
+            ) }
         </Section>
     )
 }
