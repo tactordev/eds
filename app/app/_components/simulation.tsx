@@ -4,7 +4,7 @@ import { RecordScene } from "@/types/scenes";
 import { Simulation } from "@/types/simulation";
 import { RecordUnit } from "@/types/units";
 import { MultiDirectedGraph } from "graphology";
-import { useEffect, useReducer, useRef, useState } from "react"
+import { useEffect, useMemo, useReducer, useRef, useState } from "react"
 
 export type Routes = {
     involved_unit: number;
@@ -22,7 +22,7 @@ export default function SimulationHook(
     simulation: Simulation
 ) {
     // data & linkage for each component
-    
+    const graph = useMemo(() => MultiDirectedGraph.from(simulation.map.graph), [simulation.map.graph]);
     // cad
     const [logs, setLogs] = useState<CADLog[]>(simulation.cadLogs);
     
@@ -91,7 +91,6 @@ export default function SimulationHook(
 
     useEffect(() => {
         const interval = setInterval(() => {
-            const graph = MultiDirectedGraph.from(simulation.map.graph);
             if (routes.length > 0) {
                 const time = new Date().getTime();
                 let new_routes: Routes[] = [];
@@ -184,6 +183,7 @@ export default function SimulationHook(
 
                     // get next node duration
                     const outgoing = graph.outEdges(next_node, next_next_node);
+                    if (!outgoing) continue;
                     const shortest = outgoing.reduce((prev, cur) => {
                         const previous = graph.getEdgeAttributes(prev).length;
                         const current_it = graph.getEdgeAttributes(cur).length;
