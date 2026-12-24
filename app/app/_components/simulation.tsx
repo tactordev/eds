@@ -22,7 +22,7 @@ export default function SimulationHook(
     simulation: Simulation
 ) {
     // data & linkage for each component
-
+    
     // cad
     const [logs, setLogs] = useState<CADLog[]>(simulation.cadLogs);
     
@@ -148,7 +148,21 @@ export default function SimulationHook(
                             const relevant_scene = scenes.find((val) => val.sceneId === route.destination_scene_id);
                             if (relevant_scene) {
                                 new_coords = [relevant_scene.location[1], relevant_scene.location[0]];
+                                const relevant_unit = units.find((u) => u.unitId === route.involved_unit);
+
+                                // update scene information
+                                setScenes(prev =>
+                                    prev.map(scene =>
+                                        scene.sceneId === relevant_scene.sceneId ? 
+                                        {
+                                            ...scene,
+                                            units: [...scene.units, relevant_unit!]
+                                        } : scene
+                                    )
+                                )
                             }
+
+                            
                         }
                         setUnits(
                             prev => prev.map(unit =>
@@ -219,7 +233,7 @@ export default function SimulationHook(
         }, 100);
 
         return () => clearInterval(interval);
-    }, [routes, scenes, simulation.map.graph]);
+    }, [routes, scenes, units, simulation.map.graph]);
 
     // categorised return
     return {
