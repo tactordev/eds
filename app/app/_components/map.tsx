@@ -103,11 +103,13 @@ export default function Map(
     const mapRef = useRef<MapLibreMap | null>(null);
     const mDGraph = useMemo(() => MultiDirectedGraph.from(graph as SerializedGraph<Attributes, Attributes, Attributes>), [graph]);
     const unitsRef = useRef(units);
+    const scenesRef = useRef(scenes);
 
     // update refs
     useEffect(() => {
         unitsRef.current = units;
-    }, [units]);
+        scenesRef.current = scenes;
+    }, [units, scenes]);
 
 
     // load base map
@@ -188,14 +190,23 @@ export default function Map(
                     unit => `${unit.department}-unit-${unit.unitId}-layer`
                 );
 
-                const features = map.queryRenderedFeatures(e.point, { layers: unit_layers });
-                if (features.length > 0) return; // clicked a unit
+                const unit_features = map.queryRenderedFeatures(e.point, { layers: unit_layers });
+                if (unit_features.length > 0) return; // clicked a unit
 
                 // otherwise continue to work out unit dispatch
                 // get relevant unit
                 const unit = unitsRef.current.find((unit) => unit.unitId === curUnit);
                 if (!unit) return;
-                
+
+                // fetch scene layers
+                const scene_layers = scenesRef.current.map(
+                    scene => `${scene.sceneId}-scene-${scene.type.replace(" ", ".")}-layer`
+                );
+                const all_layers = map.getStyle().sources;
+                const scene_features = map.queryRenderedFeatures(e.point, { layers: scene_layers });
+                const scene = scene_features.length > 0 ? true : false;
+                let scene_id: number | undefined = undefined;
+                if (scene) scene_id = parseInt(scene_features[0].layer.id.split("-")[0]);
                 // find node nearest to user's click
                 const nearest = get_closest_node(mDGraph, e.lngLat.lat, e.lngLat.lng);
                 // get node nearest to selected unit
@@ -219,6 +230,7 @@ export default function Map(
                 const outgoing_ids = mDGraph.outEdges(unit_node, route[1]);
                 const shortest = outgoing_ids.reduce((prev, cur) => mDGraph.getEdgeAttributes(cur).length < mDGraph.getEdgeAttributes(prev).length ? cur : prev);
                 const shortest_weight = mDGraph.getEdgeAttributes(shortest).length;
+                console.log("scene", scene);
                 setRoutes(
                     {
                         involved_unit: curUnit!,
@@ -228,7 +240,8 @@ export default function Map(
                         node_duration: parseFloat(shortest_weight),
                         time_started_moving: new Date().getTime(),
                         nodes: route as string[],
-                        destination_type: "node"
+                        destination_type: (scene) ? "scene" : "node",
+                        destination_scene_id: scene_id
                     }
                 );
 
@@ -314,7 +327,7 @@ export default function Map(
             const loaded_scenes = Object.keys(map.getStyle().sources).filter((key) => key.includes("scene"));
 
             for (const scene of scenes) {
-                const sceneId = `${scene.sceneId}-scene-${scene.type}`;
+                const sceneId = `${scene.sceneId}-scene-${scene.type.replace(" ", ".")}`;
                 const source: GeoJSONSource | undefined = map.getSource(sceneId);
 
                 // new scene, create source

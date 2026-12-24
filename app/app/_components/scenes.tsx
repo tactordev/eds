@@ -90,7 +90,7 @@ function Record(
                     : <p className="font-mono text-zinc-300/80 text-sm px-2 col-span-60">No units attached.</p>
                 }
             </div>
-            <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums truncate">{ data.startTime } seconds</p>
+            <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums truncate">{ timeElapse } seconds</p>
         </div>
     )
 }

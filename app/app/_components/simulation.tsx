@@ -99,6 +99,7 @@ export default function SimulationHook(
                     if (route.nodes.length - route.nodes.indexOf(route.cur_node) <= 1) {
                         console.log("End of route...");
                         setRoutes(prev => prev.filter((val) => val.involved_unit !== route.involved_unit));
+                        console.log(route.destination_type);
                         setUnits(prev => prev.map(
                             val => val.unitId === route.involved_unit ? {
                                 ...val,
@@ -141,12 +142,20 @@ export default function SimulationHook(
                         } as Routes;
                         new_routes.push(new_route);
 
+                        let new_coords: number[] = [next_node_obj.y, next_node_obj.x];
+                        if (route.destination_type === "scene") {
+                            // fetch scene coordinates and put unit on scene
+                            const relevant_scene = scenes.find((val) => val.sceneId === route.destination_scene_id);
+                            if (relevant_scene) {
+                                new_coords = [relevant_scene.location[1], relevant_scene.location[0]];
+                            }
+                        }
                         setUnits(
                             prev => prev.map(unit =>
                                 unit.unitId === route.involved_unit ?
                                     {
                                         ...unit,
-                                        location_coords: [next_node_obj.y, next_node_obj.x]
+                                        location_coords: new_coords
                                     }
 
                                 : unit
@@ -194,7 +203,7 @@ export default function SimulationHook(
                         end: route.end,
                         time_started_moving: time,
                         nodes: route.nodes,
-                        destination_type: "node",
+                        destination_type: route.destination_type,
                         destination_scene_id: route.destination_scene_id
                     } as Routes;
                     new_routes.push(new_route);
@@ -210,7 +219,7 @@ export default function SimulationHook(
         }, 100);
 
         return () => clearInterval(interval);
-    }, [routes, simulation.map.graph]);
+    }, [routes, scenes, simulation.map.graph]);
 
     // categorised return
     return {
