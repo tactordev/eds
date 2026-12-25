@@ -201,7 +201,7 @@ export async function generateSimulation(
         switch (callerOrScene) {
             case 0:
                 // gen scene
-                const scene = genScene(i, totalRandomTime);
+                const scene = genScene(i, 0);
                 scene ?  randomScenes.push(scene) : null;
 
                 break;
