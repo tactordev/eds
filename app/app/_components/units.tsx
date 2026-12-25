@@ -109,7 +109,7 @@ export default function Units(
     }
 ) {
     return (
-        <Section className="gap-2" title="Units">
+        <Section className="gap-2 overflow-y-auto custom-scrollbar-small" title="Units">
             { unitPane ? (
                 <div>
                     <div onClick={() => setUnitPane(null)} className="flex flex-row group items-center gap-1 bg-zinc-200/5 hover:cursor-pointer hover:bg-zinc-200/10 transition-colors duration-200 rounded-md w-fit px-2 py-1">

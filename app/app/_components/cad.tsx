@@ -20,7 +20,7 @@ export default function Cad(
     const [curLog, setCurLog] = useState<number>(-1);
 
     return (
-        <Section title="CAD">
+        <Section title="CAD" className="gap-2 overflow-y-auto custom-scrollbar-small">
             <div>
                 {
                     data.map((c: CADLog, i: number) =>

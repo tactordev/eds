@@ -84,7 +84,7 @@ function Record(
         <div className="grid grid-cols-120 w-full pb-1.5 border-b-1 border-zinc-300/10 items-center p-0 m-0">
             <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums">{ data.sceneId }</p>
             <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums">{ data.type }</p>
-            <div className="flex flex-row px-2 col-span-60 gap-2 truncate overflow-x-auto custom-scrollbar-small">
+            <div className="flex flex-row px-2 col-span-60 gap-2 truncate overflow-x-auto custom-scrollbar-small items-center h-full">
                 {
                     data.units.length > 0 ? data.units.map((u, i) => <p key={`scene_record_callsign_${data.sceneId}_${u.unitId}`} className={`text-zinc-300 text-sm font-mono tabular-nums px-2 py-0.5 rounded-md ${u.department === "police" ? "bg-blue-500/10" : u.department === "ambulance" ? "bg-white/10" : "bg-red-500/10" }`}>{u.callsign}</p>)
                     : <p className="font-mono text-zinc-300/80 text-sm px-2 col-span-60">No units attached.</p>
@@ -117,7 +117,7 @@ export default function Scenes(
     }
 ) {
     return (
-        <Section className="gap-2" title="Scenes">
+        <Section className="gap-2 overflow-y-auto custom-scrollbar-small" title="Scenes">
             { scenePane ? (
                 <div onClick={() => setScenePane(null)} className="flex flex-row group items-center gap-1 bg-zinc-200/5 hover:cursor-pointer hover:bg-zinc-200/10 transition-colors duration-200 rounded-md w-fit px-2 py-1">
                     <ChevronLeft className="w-4 h-4 text-zinc-200/80 group-hover:text-zinc-200" />

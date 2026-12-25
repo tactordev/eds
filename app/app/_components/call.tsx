@@ -20,7 +20,7 @@ export default function Call(
     }));
 
     return (
-        <Section title="Call" className="row-span-2">
+        <Section title="Call" className="row-span-2 gap-2 overflow-y-auto custom-scrollbar-small">
             <div className="flex flex-row gap-1">
                 {
                     calls.map((c: Caller, i: number) =>

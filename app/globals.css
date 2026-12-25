@@ -17,8 +17,6 @@ body {
 }
 
 .custom-scrollbar-small {
-  height: 100%;
-  align-items: center;
   scrollbar-width: thin;
   scrollbar-color: #3f3f46 #18181b;
 }
