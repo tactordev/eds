@@ -183,7 +183,7 @@ export default function SimulationHook(
 
                     // get next node duration
                     const outgoing = graph.outEdges(next_node, next_next_node);
-                    if (!outgoing) continue;
+                    if (!outgoing) continue
                     const shortest = outgoing.reduce((prev, cur) => {
                         const previous = graph.getEdgeAttributes(prev).length;
                         const current_it = graph.getEdgeAttributes(cur).length;

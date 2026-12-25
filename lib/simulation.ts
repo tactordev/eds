@@ -46,7 +46,7 @@ export async function generateSimulation(
         }
     };
 
-    const simLength = 120; // seconds
+    const simLength = 60*20; // seconds
 
     // 3 police units, 3 fd, 3 ambo 
     // random unit locations
