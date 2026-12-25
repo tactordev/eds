@@ -8,7 +8,6 @@ import { MultiDirectedGraph } from "graphology";
 import { Attributes, SerializedGraph } from "graphology-types";
 import { GraphTraversal } from "@/types/graph";
 import { Routes } from "./simulation";
-import { nodePgCodecs } from "drizzle-orm/node-postgres";
 import { RecordScene } from "@/types/scenes";
 
 
@@ -101,6 +100,7 @@ export default function Map(
         setRoutes: (route: Routes) => void;
     }
 ) {
+    const [mapReady, setMapReady] = useState<boolean>(false);
 
     // component references
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -123,6 +123,8 @@ export default function Map(
     // load base map
     useEffect(() => {
         if (!containerRef.current) return;
+        let cancelled = false;
+        setMapReady(false);
 
         // add overlays to map
         const addBaseOverlays = async (map: MapLibreMap) => {
@@ -317,12 +319,21 @@ export default function Map(
             zoom: 14
         });
 
-        map.once("load", () => addBaseOverlays(map));
+        map.once("load", () => {
+            void (async () => {
+                await addBaseOverlays(map);
+                if (!cancelled) setMapReady(true)
+            })();
+        });
 
         mapRef.current = map;
 
-        return () => map.remove();
-    }, [])
+        return () => {
+            cancelled = true;
+            setMapReady(false);
+            map.remove();
+        }
+    }, []);
 
 
     // update/load scene overlays
@@ -383,12 +394,13 @@ export default function Map(
             }
 
             for (const loaded of loaded_scenes) {
+                map.removeLayer(`${loaded}-layer`);
                 map.removeSource(loaded);
             }
         }
 
         map.style.loaded() ? load_scenes(map) : map.once("load", () => load_scenes(map));
-    }, [mapRef, scenes])
+    }, [scenes]);
 
     // update unit overlays
     useEffect(() => {    
@@ -424,7 +436,7 @@ export default function Map(
 
         map.style.loaded() ? overlays(map) : map.once("load", () => overlays(map));
 
-    }, [mapRef, units]);
+    }, [units]);
 
 
     return <Section title="Map">

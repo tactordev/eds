@@ -30,7 +30,7 @@ export default function SimulationHook(
     const [calls, setCalls] = useState<Caller[]>(simulation.calls);
 
     // scenes
-    const [scenes, setScenes] = useState<RecordScene[]>(simulation.scenes.filter((scene) => scene.startTime === 0));
+    const [scenes, setScenes] = useState<RecordScene[]>([]);
 
     // units
     const [units, setUnits] = useState<RecordUnit[]>(simulation.units);
