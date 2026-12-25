@@ -55,7 +55,9 @@ const Content = (
             <MapComponent 
                 units={data.units}
                 scenes={data.scenes}
+                unitPane={unitPane}
                 setUnitPane={setUnitPane}
+                scenePane={scenePane}
                 setScenePane={setScenePane}
                 center={
                     [

@@ -80,7 +80,9 @@ export default function Map(
     {
         units,
         scenes,
+        unitPane,
         setUnitPane,
+        scenePane,
         setScenePane,
         center,
         bbox,
@@ -89,7 +91,9 @@ export default function Map(
     }: {
         units: RecordUnit[];
         scenes: RecordScene[];
+        unitPane: number | null;
         setUnitPane: (unit_id: number | null) => void;
+        scenePane: number | null;
         setScenePane: (scene_id: number | null) => void;
         center: [number, number];
         bbox: [number, number, number, number];
@@ -104,18 +108,21 @@ export default function Map(
     const mDGraph = useMemo(() => MultiDirectedGraph.from(graph as SerializedGraph<Attributes, Attributes, Attributes>), [graph]);
     const unitsRef = useRef(units);
     const scenesRef = useRef(scenes);
+    const scenePaneRef = useRef(scenePane);
+    const unitPaneRef = useRef(unitPane);
 
     // update refs
     useEffect(() => {
         unitsRef.current = units;
         scenesRef.current = scenes;
-    }, [units, scenes]);
+        scenePaneRef.current = scenePane;
+        unitPaneRef.current = unitPane;
+    }, [units, scenes, scenePane, unitPane]);
 
 
     // load base map
     useEffect(() => {
         if (!containerRef.current) return;
-        let curUnit: number | null = null;
 
         // add overlays to map
         const addBaseOverlays = async (map: MapLibreMap) => {
@@ -195,7 +202,7 @@ export default function Map(
 
                 // otherwise continue to work out unit dispatch
                 // get relevant unit
-                const unit = unitsRef.current.find((unit) => unit.unitId === curUnit);
+                const unit = unitsRef.current.find((unit) => unit.unitId === unitPaneRef.current);
                 if (!unit) return;
 
                 // fetch scene layers
@@ -233,7 +240,7 @@ export default function Map(
                 console.log("scene", scene);
                 setRoutes(
                     {
-                        involved_unit: curUnit!,
+                        involved_unit: unitPaneRef.current!,
                         start: unit_node,
                         end: nearest,
                         cur_node: unit_node,
@@ -293,7 +300,7 @@ export default function Map(
                     if (!features || features.length === 0) return;
 
                     setUnitPane(parseInt(String(unit.unitId)));
-                    curUnit = unit.unitId;
+                    unitPaneRef.current = unit.unitId;
                 })
             }
         }
