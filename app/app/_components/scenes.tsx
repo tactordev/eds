@@ -62,47 +62,122 @@ function FilterBar() {
     )
 }
 
-function Record(
+function RecordDetail(
     {
-        data
+        scene,
+        simTime,
     }: {
-        data: RecordScene
+        scene: RecordScene | undefined;
+        simTime?: number;
     }
 ) {
-    const [timeElapse, setTimeElapsed] = useState<number>(0);
-    
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setTimeElapsed(prev => prev + 1);
-        }, 1000);
+    if (!scene) {
+        return (
+            <div className="flex flex-col gap-2 rounded-md border border-zinc-200/10 bg-zinc-200/2 p-3">
+                <p className="text-sm text-zinc-300/80">
+                    Scene no longer active or cleared.
+                </p>
+            </div>
+        );
+    }
 
-        return () => clearInterval(interval);
-    }, []);
+    const elapsed = simTime !== undefined ? Math.max(0, simTime - scene.startTime) : null;
+
+    return (
+        <div className="flex flex-col gap-3 text-zinc-300">
+            <div className="flex flex-row items-center justify-between gap-2 pb-2 border-b border-zinc-300/10">
+                <div className="flex flex-row items-center gap-2 min-w-0">
+                    <span className=" text-sm px-2 py-0.5 rounded-md bg-zinc-200/5 font-bold">
+                        #{scene.sceneId}
+                    </span>
+                    <p className="text-sm truncate">
+                        {scene.type}
+                    </p>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-md bg-zinc-200/2 px-2.5 py-1.5">
+                    <p className="text-[11px] text-zinc-400">Elapsed</p>
+                    <p className=" text-sm">
+                        {elapsed !== null ? `${elapsed}s` : `start ${scene.startTime}s`}
+                    </p>
+                </div>
+                <div className="rounded-md bg-zinc-200/2 px-2.5 py-1.5">
+                    <p className="text-[11px] text-zinc-400">Units</p>
+                    <p className=" text-sm">{scene.units.length}</p>
+                </div>
+                <div className="rounded-md bg-zinc-200/2 px-2.5 py-1.5">
+                    <p className="text-[11px] text-zinc-400">Coords</p>
+                    <p className=" text-xs truncate">
+                        {scene.location[1].toFixed(4)}, {scene.location[0].toFixed(4)}
+                    </p>
+                </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5 pb-2 border-b border-zinc-300/10">
+                <p className="text-xs text-zinc-400">Involved Units</p>
+                <div className="flex flex-row flex-wrap gap-1.5">
+                    {scene.units.length > 0 ? (
+                        scene.units.map((u) => (
+                            <span
+                                key={`scene_detail_unit_${scene.sceneId}_${u.unitId}`}
+                                className={`text-xs  px-2 py-0.5 rounded-md ${
+                                    u.department === "police"
+                                        ? "bg-blue-500/10"
+                                        : u.department === "ambulance"
+                                          ? "bg-white/10"
+                                          : "bg-red-500/10"
+                                }`}
+                            >
+                                {u.callsign}
+                            </span>
+                        ))
+                    ) : (
+                        <p className="text-zinc-300/80 text-sm">No units attached.</p>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function Record(
+    {
+        data,
+        time
+    }: {
+        data: RecordScene;
+        time: number;
+    }
+) {
 
 
     return (
         <div className="grid grid-cols-120 w-full pb-1.5 border-b-1 border-zinc-300/10 items-center p-0 m-0">
-            <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums">{ data.sceneId }</p>
-            <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums">{ data.type }</p>
+            <p className="text-zinc-300 px-2 col-span-20 ">{ data.sceneId }</p>
+            <p className="text-zinc-300 px-2 col-span-20 ">{ data.type }</p>
             <div className="flex flex-row px-2 col-span-60 gap-2 truncate overflow-x-auto custom-scrollbar-small items-center h-full">
                 {
-                    data.units.length > 0 ? data.units.map((u, i) => <p key={`scene_record_callsign_${data.sceneId}_${u.unitId}`} className={`text-zinc-300 text-sm font-mono tabular-nums px-2 py-0.5 rounded-md ${u.department === "police" ? "bg-blue-500/10" : u.department === "ambulance" ? "bg-white/10" : "bg-red-500/10" }`}>{u.callsign}</p>)
-                    : <p className="font-mono text-zinc-300/80 text-sm px-2 col-span-60">No units attached.</p>
+                    data.units.length > 0 ? data.units.map((u, i) => <p key={`scene_record_callsign_${data.sceneId}_${u.unitId}`} className={`text-zinc-300 text-sm  px-2 py-0.5 rounded-md ${u.department === "police" ? "bg-blue-500/10" : u.department === "ambulance" ? "bg-white/10" : "bg-red-500/10" }`}>{u.callsign}</p>)
+                    : <p className="text-zinc-300/80 text-sm px-2 col-span-60">No units attached.</p>
                 }
             </div>
-            <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums truncate">{ timeElapse } seconds</p>
+            <p className="text-zinc-300 px-2 col-span-20  truncate">{ time } seconds</p>
         </div>
     )
 }
 
 function RecordList(
     {
-        data
+        data,
+        time
     }: {
-        data: RecordScene[]
+        data: RecordScene[];
+        time: number;
     }
 ) {
-    return data.map((d, index) => <Record key={`scene_record_${index}`} data={d} />);
+    return data.map((d, index) => <Record time={time} key={`scene_record_${index}`} data={d} />);
 }
 
 export default function Scenes(
@@ -116,17 +191,34 @@ export default function Scenes(
         setScenePane: (scene_id: number | null) => void;
     }
 ) {
+    
+    const [timeElapse, setTimeElapsed] = useState<number>(0);
+    
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setTimeElapsed(prev => prev + 1);
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, []);
+
     return (
         <Section className="gap-2 overflow-y-auto custom-scrollbar-small" title="Scenes">
             { scenePane ? (
-                <div onClick={() => setScenePane(null)} className="flex flex-row group items-center gap-1 bg-zinc-200/5 hover:cursor-pointer hover:bg-zinc-200/10 transition-colors duration-200 rounded-md w-fit px-2 py-1">
-                    <ChevronLeft className="w-4 h-4 text-zinc-200/80 group-hover:text-zinc-200" />
-                    <p className="text-sm text-zinc-200/80 group-hover:text-zinc-200">Back</p>
+                <div className="flex flex-col gap-2">
+                    <div onClick={() => setScenePane(null)} className="flex flex-row group items-center gap-1 bg-zinc-200/5 hover:cursor-pointer hover:bg-zinc-200/10 transition-colors duration-200 rounded-md w-fit px-2 py-1">
+                        <ChevronLeft className="w-4 h-4 text-zinc-200/80 group-hover:text-zinc-200" />
+                        <p className="text-sm text-zinc-200/80 group-hover:text-zinc-200">Back</p>
+                    </div>
+                    <RecordDetail
+                        scene={data.find((s) => s.sceneId === scenePane)}
+                        simTime={timeElapse}
+                    />
                 </div>
             ) : (
                 <div>
                     <FilterBar />
-                    <RecordList data={data} />
+                    <RecordList time={timeElapse} data={data} />
                 </div>
             ) }
         </Section>

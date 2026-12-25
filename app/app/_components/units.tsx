@@ -70,6 +70,73 @@ function FilterBar() {
     )
 }
 
+function RecordDetail(
+    {
+        unit,
+    }: {
+        unit: RecordUnit | undefined;
+    }
+) {
+    if (!unit) {
+        return (
+            <div className="flex flex-col gap-2 rounded-md border border-zinc-200/10 bg-zinc-200/2 p-3">
+                <p className="text-sm text-zinc-300/80">
+                    Unit not found.
+                </p>
+            </div>
+        );
+    }
+
+    const deptBadge =
+        unit.department === "police"
+            ? "bg-blue-500/10"
+            : unit.department === "ambulance"
+              ? "bg-white/10"
+              : "bg-red-500/10";
+
+    return (
+        <div className="flex flex-col gap-3 text-zinc-300">
+            <div className="flex flex-row items-center justify-between gap-2 pb-2 border-b border-zinc-300/10">
+                <div className="flex flex-row items-center gap-2 min-w-0">
+                    <span className="text-sm px-2 py-0.5 rounded-md bg-zinc-200/5 font-bold">
+                        {unit.callsign}
+                    </span>
+                    <p className={`text-xs px-2 py-0.5 rounded-md ${deptBadge}`}>
+                        {title(unit.department)}
+                    </p>
+                </div>
+                <span className="text-xs text-zinc-400">
+                    #{unit.unitId}
+                </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-md bg-zinc-200/2 px-2.5 py-1.5">
+                    <p className="text-[11px] text-zinc-400">Status</p>
+                    <p className="text-sm truncate">{unit.status}</p>
+                </div>
+                <div className="rounded-md bg-zinc-200/2 px-2.5 py-1.5">
+                    <p className="text-[11px] text-zinc-400">Occupants</p>
+                    <p className="text-sm">{unit.occupants}</p>
+                </div>
+                <div className="rounded-md bg-zinc-200/2 px-2.5 py-1.5">
+                    <p className="text-[11px] text-zinc-400">Coords</p>
+                    <p className="text-xs truncate">
+                        {unit.location_coords[0].toFixed(4)}, {unit.location_coords[1].toFixed(4)}
+                    </p>
+                </div>
+            </div>
+
+            {unit.location_name && (
+                <div className="flex flex-col gap-1 pb-2 border-b border-zinc-300/10">
+                    <p className="text-xs text-zinc-400">Location</p>
+                    <p className="text-sm text-zinc-300/90">{unit.location_name}</p>
+                </div>
+            )}
+        </div>
+    );
+}
+
 function Record(
     {
         data
@@ -111,12 +178,12 @@ export default function Units(
     return (
         <Section className="gap-2 overflow-y-auto custom-scrollbar-small" title="Units">
             { unitPane ? (
-                <div>
+                <div className="flex flex-col gap-2">
                     <div onClick={() => setUnitPane(null)} className="flex flex-row group items-center gap-1 bg-zinc-200/5 hover:cursor-pointer hover:bg-zinc-200/10 transition-colors duration-200 rounded-md w-fit px-2 py-1">
                         <ChevronLeft className="w-4 h-4 text-zinc-200/80 group-hover:text-zinc-200" />
                         <p className="text-sm text-zinc-200/80 group-hover:text-zinc-200">Back</p>
                     </div>
-                    { data.filter((unit) => unit.unitId === unitPane).map((unit) => 
+                    {/* { data.filter((unit) => unit.unitId === unitPane).map((unit) => 
                         <div key={`unit-info-pane-${unit.unitId}`} className="mt-2 bg-zinc-500/5 rounded-md px-4 py-2">
                             { Object.entries(unit).map((value, index) => 
                                 <p key={`unit-info-pane-${unit.unitId}-field-${value[0]}`}>
@@ -124,7 +191,10 @@ export default function Units(
                                 </p>
                             )}
                         </div>
-                    )}
+                    )} */}
+                    <RecordDetail
+                        unit={data.find((u) => u.unitId === unitPane)}
+                    />
                 </div>
             )
             : (
