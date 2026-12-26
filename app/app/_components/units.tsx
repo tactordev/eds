@@ -8,16 +8,6 @@ interface FilterProps extends React.HTMLAttributes<HTMLDivElement> {
     name: string;
 }
 
-const unitKeyToDisplayable = {
-    'unitId': "Identifier",
-    'callsign': "Callsign",
-    'department': "Department",
-    'occupants': "Occupants",
-    'status': "Status",
-    'location_coords': "Longitude/Latitude",
-    'location_name': "Location"
-}
-
 function Filter(
     {
         name,

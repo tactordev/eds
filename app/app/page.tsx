@@ -4,7 +4,7 @@ import Call from "./_components/call";
 import Scenes from "./_components/scenes";
 import Units from "./_components/units";
 import dynamic from "next/dynamic";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { verifySession } from "@/lib/session";
 import { generateSimulation } from "@/lib/simulation";
@@ -18,8 +18,7 @@ import Dropdown from "@/components/dropdown";
 import { locations } from "@/types/map";
 import { osm_convert } from "@/lib/actions";
 import { MultiDirectedGraph } from "graphology";
-import { GraphTraversal } from "@/types/graph";
-import SimulationHook, { Routes } from "./_components/simulation";
+import SimulationHook from "./_components/simulation";
 import { timeify } from "@/lib/formatters";
 
 const MapComponent = dynamic(() => import("./_components/map"), {
@@ -55,6 +54,7 @@ const Content = (
             <MapComponent 
                 units={data.units}
                 scenes={data.scenes}
+                removeUnitFromScene={link.removeUnitFromScene}
                 unitPane={unitPane}
                 setUnitPane={setUnitPane}
                 scenePane={scenePane}

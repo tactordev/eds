@@ -79,6 +79,7 @@ export default function Map(
     {
         units,
         scenes,
+        removeUnitFromScene,
         unitPane,
         setUnitPane,
         scenePane,
@@ -90,6 +91,7 @@ export default function Map(
     }: {
         units: RecordUnit[];
         scenes: RecordScene[];
+        removeUnitFromScene: (unit_id: number) => void;
         unitPane: number | null;
         setUnitPane: (unit_id: number | null) => void;
         scenePane: number | null;
@@ -239,7 +241,7 @@ export default function Map(
                 const outgoing_ids = mDGraph.outEdges(unit_node, route[1]);
                 const shortest = outgoing_ids.reduce((prev, cur) => mDGraph.getEdgeAttributes(cur).length < mDGraph.getEdgeAttributes(prev).length ? cur : prev);
                 const shortest_weight = mDGraph.getEdgeAttributes(shortest).length;
-                console.log("scene", scene);
+                removeUnitFromScene(unitPaneRef.current!);
                 setRoutes(
                     {
                         involved_unit: unitPaneRef.current!,
@@ -338,7 +340,7 @@ export default function Map(
 
     // update/load scene overlays
     useEffect(() => {
-        if (!mapRef.current) return;
+        if (!mapRef.current || !mapReady) return;
         const map: MapLibreMap = mapRef.current;
 
         const load_scenes = (map: MapLibreMap) => {
@@ -404,7 +406,7 @@ export default function Map(
 
     // update unit overlays
     useEffect(() => {    
-        if (!mapRef.current) return;
+        if (!mapRef.current || !mapReady) return;
 
         const map: MapLibreMap = mapRef.current;
         const overlays = (map: MapLibreMap) => {

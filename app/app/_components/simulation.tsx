@@ -31,6 +31,20 @@ export default function SimulationHook(
 
     // scenes
     const [scenes, setScenes] = useState<RecordScene[]>([]);
+    const removeUnitFromScene = (unit_id: number) => {
+        setScenes((prev: RecordScene[])=> 
+            prev.map((scene: RecordScene) => {
+                return {
+                    ...scene,
+                    units: [
+                        ...scene.units.filter(
+                            (unit: RecordUnit) => unit.unitId !== unit_id 
+                        )
+                    ]
+                }   
+            })
+        );
+    };
 
     // units
     const [units, setUnits] = useState<RecordUnit[]>(simulation.units);
@@ -246,7 +260,8 @@ export default function SimulationHook(
             routes: routes,
         },
         link: {
-            addRoute
+            addRoute,
+            removeUnitFromScene
         }
     };
 }
