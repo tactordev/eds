@@ -321,10 +321,6 @@ export default function Map(
             zoom: 14
         });
 
-        map.on("error", (e) => {
-            console.error("[MAPLIBRE_ERROR]", e.error)
-        });
-
         map.once("load", () => {
             void (async () => {
                 await addBaseOverlays(map);

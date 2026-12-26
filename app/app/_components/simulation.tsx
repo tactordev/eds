@@ -91,6 +91,81 @@ export default function SimulationHook(
                     completedScenes.current.add(timing.id);
                 }
             }
+            
+
+            // update/evolve current scenes
+            setScenes(prev =>
+                prev.map((scene) => {
+                    // get type and number of units attached
+                    let police = 0;
+                    let ambulance = 0;
+                    let fire = 0;
+
+                    for (const unit of scene.units) {
+                        switch (unit.department) {
+                            case "police":
+                                police++;
+                                break;
+                            
+                            case "fire":
+                                fire++;
+                                break;
+
+                            case "ambulance":
+                                ambulance++;
+                                break;
+
+                            default: continue;
+                        }
+                    }
+
+                    // has primary_unit: progress + 1%/s
+                    //  - has extra primary: progress +0.4%/s per primary
+                    //  - has secondary: progress +0.4%/s per secondary
+                    //  - has tertiary: progress +0.2%/s per tertiary
+
+                    // missing primary
+                    //  - has secondary: progress +0.2%/s per secondary
+                    //  - has tertiary: progress +0.1%/s per tertiary
+                    let total_primaries: number = 0;
+                    let secondaries: number = 0;
+                    let tertiaries: number = 0;
+
+
+                    // total the values
+                    if (scene.primary_response.includes("police")) total_primaries = total_primaries + police;
+                    if (scene.primary_response.includes("ambulance")) total_primaries = total_primaries + ambulance;
+                    if (scene.primary_response.includes("fire")) total_primaries = total_primaries + fire;
+
+                    if (scene.secondary_response.includes("police")) secondaries = secondaries + police;
+                    if (scene.secondary_response.includes("ambulance")) secondaries = secondaries + ambulance;
+                    if (scene.secondary_response.includes("fire")) secondaries = secondaries + fire;
+
+                    if (scene.tertiary_response.includes("police")) tertiaries = tertiaries + police;
+                    if (scene.tertiary_response.includes("ambulance")) tertiaries = tertiaries + ambulance;
+                    if (scene.tertiary_response.includes("fire")) tertiaries = tertiaries + fire;
+
+                    const progress_increment = 
+                        total_primaries > 0 ? (
+                            1 + 0.4 * (total_primaries - 1) + 0.4 * secondaries + 0.2 * tertiaries
+                        ) : (
+                            0.2 * secondaries + 0.1 * tertiaries
+                        );
+                    const new_progress = scene.progress + (progress_increment / 100) * scene.length;
+
+                    if (new_progress >= scene.length) {
+                        // finish call
+                        // remove it from map/scene arr
+                        // add it to a log of what happened
+                        // update its units information
+                    }
+
+                    return {
+                        ...scene,
+                        progress: new_progress
+                    }
+                })
+            );
         };
 
         const interval = setInterval(() => {
@@ -110,9 +185,7 @@ export default function SimulationHook(
                 let new_routes: Routes[] = [];
                 for (const route of routes) {
                     if (route.nodes.length - route.nodes.indexOf(route.cur_node) <= 1) {
-                        console.log("End of route...");
                         setRoutes(prev => prev.filter((val) => val.involved_unit !== route.involved_unit));
-                        console.log(route.destination_type);
                         setUnits(prev => prev.map(
                             val => val.unitId === route.involved_unit ? {
                                 ...val,
@@ -235,9 +308,6 @@ export default function SimulationHook(
                         destination_scene_id: route.destination_scene_id
                     } as Routes;
                     new_routes.push(new_route);
-
-
-                    console.log("Updated unit & its position...");
                         
                 }   
                 

@@ -5,7 +5,12 @@ export interface RecordScene {
     simId: number;
     sceneId: number;
     type: SceneType;
+    primary_response: ("police" | "fire" | "ambulance")[];
+    secondary_response: ("police" | "fire" | "ambulance")[];
+    tertiary_response: ("police" | "fire" | "ambulance")[];
     startTime: number;
+    length: number;
+    progress: number;
     status: string;
     units: RecordUnit[];
     location: number[];
@@ -30,6 +35,9 @@ export interface RecordStore {
     locationType: "park" | "air" | "sea" | "store" | "bank" | "residential" | "business";
     evolutions: RecordEvolution[];
     type: SceneType;
+    primary_response: ("police" | "fire" | "ambulance")[];
+    secondary_response: ("police" | "fire" | "ambulance")[];
+    tertiary_response: ("police" | "fire" | "ambulance")[];
     title: string;
     description: string;
     avgDuration: number; // seconds
@@ -42,6 +50,9 @@ export const scenes: RecordStore[] = [
     {
         locationType: "park",
         type: "broken bone",
+        primary_response: ["ambulance"],
+        secondary_response: ["fire"],
+        tertiary_response: ["police"],
         title: "Fall with suspected broken bone",
         description: "A caller reports that a visitor has fallen on a park path and cannot stand. The injured person's exact injury is not confirmed.",
         avgDuration: 420,
@@ -69,6 +80,9 @@ export const scenes: RecordStore[] = [
     {
         locationType: "store",
         type: "seizure",
+        primary_response: ["ambulance"],
+        secondary_response: ["fire"],
+        tertiary_response: ["police"],
         title: "Person having seizure in store",
         description: "A shop employee reports that a customer has collapsed and is having a seizure. The caller is unsure how long it has been happening and whether the person has a medical history.",
         avgDuration: 420,
@@ -96,6 +110,9 @@ export const scenes: RecordStore[] = [
     {
         locationType: "business",
         type: "serious injury",
+        primary_response: ["ambulance"],
+        secondary_response: ["fire"],
+        tertiary_response: ["police"],
         title: "Serious injury at workplace",
         description: "A worker has suffered a serious injury at a business premises. The caller reports significant bleeding but cannot confirm the full extent of the injury.",
         avgDuration: 600,
@@ -123,6 +140,9 @@ export const scenes: RecordStore[] = [
     {
         locationType: "residential",
         type: "burn wound",
+        primary_response: ["ambulance"],
+        secondary_response: ["fire"],
+        tertiary_response: ["police"],
         title: "Burn injury at residential property",
         description: "A caller reports that a person has suffered a burn in a home. The source and severity of the burn are unclear, and the caller needs immediate first-aid guidance.",
         avgDuration: 480,

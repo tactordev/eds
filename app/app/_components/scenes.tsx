@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronLeft, Clock, Hash, ListSortDescending, UserSearch } from "lucide-react";
 import Section from "./section";
 import { RecordScene } from "@/types/scenes";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 
 interface FilterProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -82,6 +82,19 @@ function RecordDetail(
     }
 
     const elapsed = simTime !== undefined ? Math.max(0, simTime - scene.startTime) : null;
+    const progressBarRef = useRef<HTMLDivElement | null>(null);
+    const [progress, setProgress] = useState<number>(0);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            if (!progressBarRef.current) return;
+
+            const new_percent_progress = ((scene.progress / scene.length) * 100);
+            progressBarRef.current.style.width = `${Math.min(Math.round(new_percent_progress), 100)}%`;
+        });
+
+        return () => clearInterval(interval);
+    }, [elapsed]);
 
     return (
         <div className="flex flex-col gap-3 text-zinc-300">
@@ -95,7 +108,9 @@ function RecordDetail(
                     </p>
                 </div>
             </div>
-
+            <div className={`relative border border-zinc-300/20 rounded-full h-2`}>
+                <div ref={progressBarRef} className={`absolute top-0 left-0 bg-zinc-300 w-[${progress}] h-full rounded-full`} />
+            </div>
             <div className="grid grid-cols-3 gap-2">
                 <div className="rounded-md bg-zinc-200/2 px-2.5 py-1.5">
                     <p className="text-[11px] text-zinc-400">Elapsed</p>
