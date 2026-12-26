@@ -321,6 +321,10 @@ export default function Map(
             zoom: 14
         });
 
+        map.on("error", (e) => {
+            console.error("[MAPLIBRE_ERROR]", e.error)
+        });
+
         map.once("load", () => {
             void (async () => {
                 await addBaseOverlays(map);
@@ -401,8 +405,8 @@ export default function Map(
             }
         }
 
-        map.style.loaded() ? load_scenes(map) : map.once("load", () => load_scenes(map));
-    }, [scenes]);
+        load_scenes(map);
+    }, [scenes, mapReady]);
 
     // update unit overlays
     useEffect(() => {    
@@ -436,8 +440,7 @@ export default function Map(
             }
         };
 
-        map.style.loaded() ? overlays(map) : map.once("load", () => overlays(map));
-
+        overlays(map);
     }, [units]);
 
 
