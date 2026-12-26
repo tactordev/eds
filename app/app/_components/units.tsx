@@ -113,7 +113,7 @@ function RecordDetail(
             <div className="grid grid-cols-3 gap-2">
                 <div className="rounded-md bg-zinc-200/2 px-2.5 py-1.5">
                     <p className="text-[11px] text-zinc-400">Status</p>
-                    <p className="text-sm truncate">{unit.status}</p>
+                    <p className="text-xs mt-0.5 truncate">{unit.status}</p>
                 </div>
                 <div className="rounded-md bg-zinc-200/2 px-2.5 py-1.5">
                     <p className="text-[11px] text-zinc-400">Occupants</p>
@@ -146,10 +146,10 @@ function Record(
 ) {
     return (
         <div className="grid grid-cols-120 w-full pb-1.5 border-b-1 border-zinc-300/10 items-center p-0 m-0 mt-2">
-            <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums">{ data.callsign }</p>
-            <p className={`text-zinc-300 px-2 col-span-30 font-mono tabular-nums text-sm px-2 py-0.5 rounded-sm w-fit ${data.department === "police" ? "bg-blue-500/10" : data.department === "ambulance" ? "bg-white/10" : "bg-red-500/10" }`}>{ title(data.department) }</p>
-            <p className="text-zinc-300 px-2 col-span-20 font-mono tabular-nums">{ data.occupants }</p>
-            <p className="text-zinc-300/80 px-2 col-span-50 font-mono tabular-nums text-sm truncate">{ data.status }</p>
+            <p className="text-zinc-300/80 text-sm px-2 col-span-20">{ data.callsign }</p>
+            <p className={`text-zinc-300/80 text-xs px-2 col-span-30  text-sm px-2 py-0.5 rounded-sm w-fit ${data.department === "police" ? "bg-blue-500/10" : data.department === "ambulance" ? "bg-white/10" : "bg-red-500/10" }`}>{ title(data.department) }</p>
+            <p className="text-zinc-300/80 text-sm px-2 col-span-20">{ data.occupants }</p>
+            <p className="text-zinc-300/80 text-xs px-2 col-span-50 truncate">{ data.status }</p>
         </div>
     )
 }
