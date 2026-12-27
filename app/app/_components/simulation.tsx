@@ -18,11 +18,21 @@ export type Routes = {
     destination_scene_id?: number;
 }
 
+export type SceneLog = {
+    scene: RecordScene;
+    cad_logs: CADLog[];
+    attached_units: [];
+    end_time: number;
+    end_reason: "resolved" | "timeout";
+}
+
 export default function SimulationHook(
     simulation: Simulation
 ) {
     // data & linkage for each component
     const graph = useMemo(() => MultiDirectedGraph.from(simulation.map.graph), [simulation.map.graph]);
+
+    const [sceneLogs, setSceneLogs] = useState<SceneLog[]>([]);
     // cad
     const [logs, setLogs] = useState<CADLog[]>(simulation.cadLogs);
     
@@ -145,6 +155,7 @@ export default function SimulationHook(
                     if (scene.tertiary_response.includes("ambulance")) tertiaries = tertiaries + ambulance;
                     if (scene.tertiary_response.includes("fire")) tertiaries = tertiaries + fire;
 
+                    // calculate based on previously defined rules
                     const progress_increment = 
                         total_primaries > 0 ? (
                             1 + 0.4 * (total_primaries - 1) + 0.4 * secondaries + 0.2 * tertiaries
@@ -154,17 +165,41 @@ export default function SimulationHook(
                     const new_progress = scene.progress + (progress_increment / 100) * scene.length;
 
                     if (new_progress >= scene.length) {
-                        // finish call
-                        // remove it from map/scene arr
                         // add it to a log of what happened
                         // update its units information
+                        setSceneLogs(
+                            prev =>
+                                [
+                                    ...prev,
+                                    {
+                                        scene: scene,
+                                        cad_logs: logs.filter((l) => l.sceneId === scene.sceneId),
+                                        end_time: new Date().getTime(),
+                                        end_reason: "resolved"
+                                    } as SceneLog
+                                ] 
+                        );
+                        
+                        setUnits(
+                            prev =>
+                                prev.map(unit =>
+                                    {
+                                        return {
+                                            ...unit,
+                                            status: scene.units.find((u) => unit.unitId === u.unitId) ? "HOLDING" : unit.status
+                                        }
+                                    }
+                                )
+                        );
+                        // remove it from map/scene arr
+                        return null
                     }
 
                     return {
                         ...scene,
                         progress: new_progress
                     }
-                })
+                }).filter((s) => s !== null)
             );
         };
 

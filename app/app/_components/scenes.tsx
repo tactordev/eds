@@ -73,7 +73,7 @@ function RecordDetail(
 ) {
     if (!scene) {
         return (
-            <div className="flex flex-col gap-2 rounded-md border border-zinc-200/10 bg-zinc-200/2 p-3">
+            <div className="flex flex-col gap-2 rounded-md bg-zinc-200/2 p-3">
                 <p className="text-sm text-zinc-300/80">
                     Scene no longer active or cleared.
                 </p>
