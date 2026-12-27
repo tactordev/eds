@@ -123,10 +123,12 @@ const SetupMenu = () => {
             graph: graph
         };
 
+        const user_information = await verifySession();
+        if (!user_information.userId) return;
 
         // define simulation
         const rawSim: Simulation | undefined = await generateSimulation(
-            { rawMap: JSON.stringify(map) }
+            { rawMap: JSON.stringify(map), user_id: parseInt(user_information.userId) }
         );
         // const simulation = JSON.parse(rawSim) as Simulation;
 

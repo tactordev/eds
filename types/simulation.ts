@@ -7,6 +7,7 @@ import { RecordUnit } from "./units";
 
 export type Simulation = {
     simId: number,
+    userId: number,
     map: Map,
     units: RecordUnit[],
     scenes: RecordScene[],

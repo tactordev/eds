@@ -9,9 +9,11 @@ import { Manrope } from "next/font/google";
 // generate simulation object
 export async function generateSimulation(
     {
-        rawMap
+        rawMap,
+        user_id
     }: {
-        rawMap: string
+        rawMap: string;
+        user_id: number;
     }
 ) {
     // parse map
@@ -226,7 +228,8 @@ export async function generateSimulation(
 
     // return actual simulation object
     const val = {
-        simId: 1,
+        simId: parseFloat(`${new Date().getTime()}.${user_id}`),
+        userId: user_id,
         map: map,
         units: units,
         scenes: randomScenes,
