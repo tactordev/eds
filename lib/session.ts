@@ -48,7 +48,7 @@ export async function verifySession() {
             algorithms: ["HS256"]
         });
 
-        return { status: 1, userId: payload.userId as string };
+        return { status: 1, userId: payload.user_id as string };
 
 
     } catch (err) {
