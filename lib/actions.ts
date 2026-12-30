@@ -1,14 +1,13 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { evolutionsTable, scenesTable, simulationsTable, usersTable } from "@/db/schema";
+import { usersTable } from "@/db/schema";
 import { newSession, delSession } from "@/lib/session";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
 import { redirect } from "next/navigation";
 import { bbox_convert } from "./bbox-convert";
 import fs from 'fs';
-import { FinishedSimulation, Simulation } from "@/types/simulation";
 const tilerama = require("tilerama") as typeof import("tilerama");
 
 
@@ -114,68 +113,6 @@ export async function fetch_file_contents(location: string) {
 
     return JSON.stringify({ contents: file });
 }
-
-// save simulation to database
-export async function save_simulation(
-    raw_info: string
-) {
-    console.log("Saving simulation..")
-    const finsim = JSON.parse(raw_info) as FinishedSimulation;
-
-    
-    // check if user still exists
-    const user = await db.select().from(usersTable).where(eq(usersTable.user_id, finsim.userId)).limit(1);
-    if (!user) return { status: 0, error: "User not found." };
-
-    // information to be stored
-    
-    // store simulation
-    await db.insert(simulationsTable).values({
-        sim_id: String(finsim.simId),
-        user_id: finsim.userId,
-        map_name: finsim.mapName,
-        length: finsim.length,
-        completed: true
-    }).returning(); 
-
-    // store the handled calls
-    // unimplemented for now
-
-    // stored handled scenes
-    for (const scene of finsim.scenes) {
-        // need to finish the FinishedSimulation type
-        // need to update the table and push updates to neon for the extra info to be stored
-        await db.insert(scenesTable).values({
-            scene_id: scene.sceneId,
-            sim_id: String(finsim.simId),
-            type: scene.type,
-            primary_response: scene.primary_response[0],
-            secondary_response: scene.secondary_response[0],
-            tertiary_response: scene.tertiary_response[0],
-            startTime: scene.startTime,
-            length: scene.length,
-            longitude: String(scene.location[0]),
-            latitude: String(scene.location[1]),
-            completed: true,
-            priority: 0,
-        });
-
-        for (const evolution of scene.evolutions) {
-            await db.insert(evolutionsTable).values({
-                evolution_id: `${scene.sceneId}.${evolution.startTime}`,
-                scene_id: scene.sceneId,
-                startTime: evolution.startTime,
-                length: evolution.length
-            });
-        }
-    }
-
-
-    return {
-        status: 1,
-    };
-}
-
 
 // logout
 export async function logout() {
