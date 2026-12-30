@@ -160,16 +160,18 @@ function RecordDetail(
 function Record(
     {
         data,
-        time
+        time,
+        setScenePane
     }: {
         data: RecordScene;
         time: number;
+        setScenePane: (scene_id: number) => void;
     }
 ) {
 
 
     return (
-        <div className="grid grid-cols-120 w-full pb-1.5 border-b-1 border-zinc-300/10 items-center p-0 m-0 mt-1.5">
+        <div onClick={() => { console.log(data.sceneId); setScenePane(data.sceneId) }} className="grid grid-cols-120 w-full pb-1.5 border-b-1 border-zinc-300/10 items-center p-0 m-0 mt-1.5 hover:cursor-pointer">
             <p className="text-zinc-300/80 text-sm px-2 col-span-20 ">{ data.sceneId }</p>
             <p className="text-zinc-300/80 text-sm px-2 col-span-20 truncate">{ data.type }</p>
             <div className="flex flex-row px-2 col-span-60 gap-1 truncate overflow-x-auto custom-scrollbar-small items-center h-full">
@@ -186,13 +188,15 @@ function Record(
 function RecordList(
     {
         data,
-        time
+        time,
+        setScenePane
     }: {
         data: RecordScene[];
         time: number;
+        setScenePane: (scene_id: number) => void;
     }
 ) {
-    return data.map((d, index) => <Record time={time} key={`scene_record_${index}`} data={d} />);
+    return data.map((d, index) => <Record setScenePane={setScenePane} time={time} key={`scene_record_${index}`} data={d} />);
 }
 
 export default function Scenes(
@@ -219,7 +223,7 @@ export default function Scenes(
 
     return (
         <Section className="gap-2 overflow-y-auto custom-scrollbar-small" title="Scenes">
-            { scenePane ? (
+            { (scenePane || scenePane === 0) ? (
                 <div className="flex flex-col gap-2">
                     <div onClick={() => setScenePane(null)} className="flex flex-row group items-center gap-1 bg-zinc-200/5 hover:cursor-pointer hover:bg-zinc-200/10 transition-colors duration-200 rounded-md w-fit px-2 py-1">
                         <ChevronLeft className="w-4 h-4 text-zinc-200/80 group-hover:text-zinc-200" />
@@ -233,7 +237,7 @@ export default function Scenes(
             ) : (
                 <div>
                     <FilterBar />
-                    <RecordList time={timeElapse} data={data} />
+                    <RecordList setScenePane={setScenePane} time={timeElapse} data={data} />
                 </div>
             ) }
         </Section>
