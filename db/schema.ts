@@ -9,19 +9,11 @@ export const usersTable = pgTable("users", {
 });
 
 
-// Table to store maps data (APIs to fetch custom maps)
-export const mapsTable = pgTable("maps", {
-    map_id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    name: text().unique().notNull(),
-    api_url: text().notNull(),
-    auth: text()
-});
-
 // Table to store past simulations
 export const simulationsTable = pgTable("simulations", {
-    sim_id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    sim_id: text().primaryKey(),
     user_id: integer("user_id").references(() => usersTable.user_id).notNull(),
-    map_id: integer("map_id").references(() => mapsTable.map_id).notNull(),
+    map_name: text().notNull(),
     length: integer().notNull(),
     completed: boolean().notNull()
 });
@@ -30,7 +22,7 @@ export const simulationsTable = pgTable("simulations", {
 // Linked to a specific simulation, scene and log
 export const callsTable = pgTable("calls", {
     call_id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    sim_id: integer("sim_id").references(() => simulationsTable.sim_id),
+    sim_id: text("sim_id").references(() => simulationsTable.sim_id),
     startTime: integer().notNull(),
     length: integer().notNull(),
     type: integer().notNull(),
@@ -39,19 +31,33 @@ export const callsTable = pgTable("calls", {
 
 // Table to store scene information, linked to a specific simulation
 export const scenesTable = pgTable("scenes", {
-    scene_id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    sim_id: integer("sim_id").references(() => simulationsTable.sim_id),
-    priority: integer().notNull(),
+    scene_id: integer().primaryKey(),
+    sim_id: text("sim_id").references(() => simulationsTable.sim_id),
+    type: text().notNull(),
+    primary_response: text().notNull(),
+    secondary_response: text().notNull(),
+    tertiary_response: text().notNull(),
     startTime: integer().notNull(),
     length: integer().notNull(),
+    longitude: text().notNull(),
+    latitude: text().notNull(),
+    priority: integer().notNull(),
     completed: boolean().notNull()
+});
+
+// table to store evolutions of a scene
+export const evolutionsTable = pgTable("evolutions", {
+    evolution_id: text().primaryKey(),
+    scene_id: integer("scene_id").references(() => scenesTable.scene_id),
+    startTime: integer().notNull(),
+    length: integer().notNull()
 });
 
 // Table to store CAD logs created by a trainee
 // Linked to its specific simulation, scene and (optional call)
 const logsTable = pgTable("logs", {
     log_id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    sim_id: integer("sim_id").references(() => simulationsTable.sim_id),
+    sim_id: text("sim_id").references(() => simulationsTable.sim_id),
     call_id: integer("call_id").references(() => callsTable.call_id),
     scene_id: integer("scene_id").references(() => scenesTable.scene_id)
 });
