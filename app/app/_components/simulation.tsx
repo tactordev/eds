@@ -1,11 +1,14 @@
+import { save_simulation } from "@/lib/actions";
 import { CADLog } from "@/types/cad";
 import { Caller } from "@/types/call";
 import { RecordScene } from "@/types/scenes";
-import { Simulation } from "@/types/simulation";
+import { FinishedScene, FinishedSimulation, Simulation } from "@/types/simulation";
 import { RecordUnit } from "@/types/units";
 import { MultiDirectedGraph } from "graphology";
+import { redirect } from "next/navigation";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react"
 
+// type used for storing different unit routes
 export type Routes = {
     involved_unit: number;
     start: string;
@@ -18,6 +21,7 @@ export type Routes = {
     destination_scene_id?: number;
 }
 
+// type to use for storing ended scenes
 export type SceneLog = {
     scene: RecordScene;
     cad_logs: CADLog[];
@@ -41,6 +45,10 @@ export default function SimulationHook(
 
     // scenes
     const [scenes, setScenes] = useState<RecordScene[]>([]);
+    const sceneRef = useRef<RecordScene[]>([]);
+    useEffect(() => {
+        sceneRef.current = scenes
+    }, [scenes]);
     const removeUnitFromScene = (unit_id: number) => {
         setScenes((prev: RecordScene[])=> 
             prev.map((scene: RecordScene) => {
@@ -93,6 +101,40 @@ export default function SimulationHook(
         let localTime = 0; 
 
         const updateScenes = (time: number) => {
+            // check if scene finished
+            if (
+                sceneTimings.length > 0
+                && sceneTimings.length === completedScenes.current.size
+                && sceneRef.current.length === 0
+            ) {
+                // then all scenes have been actioned
+                // save scene to db
+                // redirect to review page
+                const finscenes: FinishedScene[] = simulation.scenes.map(
+                    scene => {
+                        return {
+                            ...scene,
+                            evolutions: [],
+                        }
+                    }
+                );
+
+                const finsim = {
+                    simId: simulation.simId,
+                    userId: simulation.userId,
+                    mapName: simulation.map.name,
+                    calls: [],
+                    scenes: finscenes,
+                    logs: sceneLogs,
+                    length: time,
+                    config: { ...simulation.config }
+                } as FinishedSimulation;
+                const raw_finsim = JSON.stringify(finsim);
+                save_simulation( raw_finsim );
+                redirect("/review");
+            }
+
+
             // add new scenes
             for (const timing of sceneTimings) {
                 if (time >= timing.time && !completedScenes.current?.has(timing.id)) {
@@ -162,7 +204,7 @@ export default function SimulationHook(
                         ) : (
                             0.2 * secondaries + 0.1 * tertiaries
                         );
-                    const new_progress = scene.progress + (progress_increment / 100) * scene.length;
+                    const new_progress = scene.progress + simulation.config.speedup * (progress_increment / 100) * scene.length;
 
                     if (new_progress >= scene.length) {
                         // add it to a log of what happened
@@ -232,7 +274,7 @@ export default function SimulationHook(
                     };
 
 
-                    if (time < (route.time_started_moving + (route.node_duration / 10))) {
+                    if (time < (route.time_started_moving + (route.node_duration / 10) / simulation.config.speedup)) {
                         new_routes.push(route);
                         continue;
                     }

@@ -48,7 +48,7 @@ export async function generateSimulation(
         }
     };
 
-    const simLength = 60*20; // seconds
+    const simLength = 60; // seconds
 
     // 3 police units, 3 fd, 3 ambo 
     // random unit locations
@@ -240,7 +240,10 @@ export async function generateSimulation(
             ...randomScenes.map(
                 (value: RecordScene, index: number) => ({ time: value.startTime, id: value.sceneId })
             )
-        ]
+        ],
+        config: {
+            speedup: 10
+        }
     } as Simulation;
     return val;
 }

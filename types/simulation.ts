@@ -1,3 +1,4 @@
+import { SceneLog } from "@/app/app/_components/simulation";
 import { CADLog } from "./cad"
 import { Caller } from "./call";
 import { Map } from "./map";
@@ -36,8 +37,19 @@ export type SceneEvolution = {
     length: number;
 };
 
+export interface FinishedCall extends Caller {
+
+}
+
 
 // for information related to what the user did/what happened (end of simulation)
 export type FinishedSimulation = {
+    simId: number;
+    userId: number;
+    mapName: string;
+    calls: FinishedCall[],
     scenes: FinishedScene[],
+    logs: SceneLog[],
+    length: number;
+    config: SimulationConfig
 }
