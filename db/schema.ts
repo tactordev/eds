@@ -31,8 +31,9 @@ export const callsTable = pgTable("calls", {
 
 // Table to store scene information, linked to a specific simulation
 export const scenesTable = pgTable("scenes", {
-    scene_id: integer().primaryKey(),
+    scene_id: integer().primaryKey().generatedAlwaysAsIdentity(),
     sim_id: text("sim_id").references(() => simulationsTable.sim_id),
+    scene_index: integer().notNull(),
     type: text().notNull(),
     primary_response: text().notNull(),
     secondary_response: text().notNull(),
