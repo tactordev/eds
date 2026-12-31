@@ -284,8 +284,8 @@ export async function save_simulation(
         // need to finish the FinishedSimulation type
         // need to update the table and push updates to neon for the extra info to be stored
         await db.insert(scenesTable).values({
-            scene_id: scene.sceneId,
             sim_id: String(finsim.simId),
+            scene_index: scene.sceneId,
             type: scene.type,
             primary_response: scene.primary_response[0],
             secondary_response: scene.secondary_response[0],
