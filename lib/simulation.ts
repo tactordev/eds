@@ -257,7 +257,6 @@ export async function generateSimulation(
 export async function save_simulation(
     raw_info: string
 ) {
-    console.log("Saving simulation..")
     const finsim = JSON.parse(raw_info) as FinishedSimulation;
 
     

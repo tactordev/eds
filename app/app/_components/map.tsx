@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GeoJSONSource, Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
+import { Feature, GeoJSONSource, Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Section from "./section";
 import { RecordUnit } from "@/types/units";
@@ -9,6 +9,7 @@ import { Attributes, SerializedGraph } from "graphology-types";
 import { GraphTraversal } from "@/types/graph";
 import { Routes } from "./simulation";
 import { RecordScene } from "@/types/scenes";
+import { geometry } from "drizzle-orm/cockroach-core";
 
 
 // overlay image urls
@@ -87,6 +88,7 @@ export default function Map(
         center,
         bbox,
         graph,
+        routes,
         setRoutes
     }: {
         units: RecordUnit[];
@@ -99,6 +101,7 @@ export default function Map(
         center: [number, number];
         bbox: [number, number, number, number];
         graph: object;
+        routes: Routes[];
         setRoutes: (route: Routes) => void;
     }
 ) {
@@ -258,6 +261,29 @@ export default function Map(
 
             });
 
+            // load route overlays (source only)
+            map.addSource("unit-routes", {
+                type: "geojson",
+                data: {
+                    type: "FeatureCollection",
+                    features: []
+                }
+            });
+
+            map.addLayer({
+                id: "unit-routes-layer",
+                type: "line",
+                source: "unit-routes",
+                layout: {
+                    "line-join": "round",
+                    "line-cap": "round"
+                },
+                paint: {
+                    "line-color": ["get", "color"],
+                    "line-width": 4,
+                    "line-opacity": 0.35
+                }
+            });
 
             // add unit and scene overlays
             for (const unit of units) {
@@ -438,6 +464,72 @@ export default function Map(
 
         overlays(map);
     }, [units]);
+
+    // update unit routing highlights
+    useEffect(() => {
+        if (!mapRef.current || !mapReady) return;
+        const map = mapRef.current;
+
+        const source = map.getSource("unit-routes") as GeoJSONSource || undefined;
+        if (!source) return;
+
+
+        // generate unit lines
+        const features = routes.map((route) => {
+            const unit = unitsRef.current.find((u) => u.unitId === route.involved_unit);
+            const color = unit?.department === "police" ? "#4e8afa"
+            : unit?.department === "ambulance" ? "#ebdddd"
+            : "#e25454";
+
+            const cur_index = Math.max(0, route.nodes.indexOf(route.cur_node));
+            const remaining = route.nodes.slice(cur_index);
+
+            const coordinates = remaining.map((node) => {
+                if (!mDGraph.hasNode(node)) return null;
+
+                const attributes = mDGraph.getNodeAttributes(node);
+                return [attributes.x, attributes.y];
+            }).filter((coord) => coord !== null);
+
+            return {
+                type: "Feature" as const,
+                properties: {
+                    unitId: route.involved_unit,
+                    color
+                },
+                geometry: {
+                    type: "LineString" as const,
+                    coordinates
+                }
+            };
+        }).filter((feature) => feature.geometry.coordinates.length > 2);
+
+
+        source.setData({
+            type: "FeatureCollection",
+            features
+        });
+
+
+        // produce more pronounced lines for the select unit
+        if (map.getLayer("unit-routes-layer")) {
+            const id = unitPane ?? -1;
+
+            map.setPaintProperty("unit-routes-layer", "line-opacity", [
+                "case",
+                ["==", ["get", "unitId"], id],
+                1.0,
+                0.35
+            ]);
+
+            map.setPaintProperty("unit-routes-layer", "line-width", [
+                "case",
+                ["==", ["get", "unitId"], id],
+                6,
+                3
+            ]);
+        }
+    }, [routes, unitPane, mapReady, mDGraph]);
 
 
     return <Section title="Map">
