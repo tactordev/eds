@@ -110,8 +110,7 @@ export default function SimulationHook(
             if (
                 sceneTimings.length > 0 &&
                 sceneTimings.length === completedScenes.current.size &&
-                sceneRef.current.length === 0 &&
-                sceneLogsRef.current.length === simulation.scenes.length
+                sceneRef.current.length === 0
             ) {
                 // then all scenes have been actioned
                 // save scene to db
@@ -131,8 +130,8 @@ export default function SimulationHook(
                     mapName: simulation.map.name,
                     calls: [],
                     scenes: finscenes,
-                    logs: sceneLogs,
-                    length: time,
+                    logs: sceneLogsRef.current,
+                    length: timeRef.current,
                     config: { ...simulation.config }
                 } as FinishedSimulation;
                 const raw_finsim = JSON.stringify(finsim);
