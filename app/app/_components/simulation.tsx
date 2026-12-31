@@ -158,7 +158,7 @@ export default function SimulationHook(
                     let time = new Date().getTime();
                     if (
                         scene.units.length === 0
-                        && (time - scene.startTime) >= scene.length
+                        && (timeRef.current - scene.startTime) >= scene.length
                     ) {
                         setSceneLogs(prev => [
                             ...prev,
