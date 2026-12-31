@@ -44,10 +44,6 @@ export default function SimulationHook(
 
     // scenes
     const [scenes, setScenes] = useState<RecordScene[]>([]);
-    const sceneRef = useRef<RecordScene[]>([]);
-    useEffect(() => {
-        sceneRef.current = scenes
-    }, [scenes]);
     const removeUnitFromScene = (unit_id: number) => {
         setScenes((prev: RecordScene[])=> 
             prev.map((scene: RecordScene) => {
@@ -89,22 +85,33 @@ export default function SimulationHook(
 
 
     // timing logic
-    const [time, increment] = useReducer((state) => { return state + 1; }, 0);
+    const [time, increment] = useReducer((state, action: number) => { return state + action; }, 0);
     const [sceneTimings, setSceneTimings] = useState<{ id: number; time: number; }[]>(simulation.sceneTimings);
     const completedScenes = useRef<Set<number>>(new Set());
+
+
+    // refs for the tick timing
+    const sceneRef = useRef<RecordScene[]>([]);
+    const unitsRef = useRef<RecordUnit[]>([]);
+    const sceneLogsRef = useRef<SceneLog[]>([]);
+    const timeRef = useRef<number>(0);
+
+    useEffect(() => { sceneRef.current = scenes }, [scenes]);
+    useEffect(() => { unitsRef.current = units }, [units]);
+    useEffect(() => { sceneLogsRef.current = sceneLogs }, [sceneLogs]);
+    useEffect(() => { timeRef.current = time }, [time]);
 
     // multiple useEffect hooks for each part of the simulation
 
     // scene updating
     useEffect(() => {
-        let localTime = 0; 
-
-        const updateScenes = (time: number) => {
+        const updateScenes = () => {
             // check if scene finished
             if (
-                sceneTimings.length > 0
-                && sceneTimings.length === completedScenes.current.size
-                && sceneRef.current.length === 0
+                sceneTimings.length > 0 &&
+                sceneTimings.length === completedScenes.current.size &&
+                sceneRef.current.length === 0 &&
+                sceneLogsRef.current.length === simulation.scenes.length
             ) {
                 // then all scenes have been actioned
                 // save scene to db
@@ -136,9 +143,9 @@ export default function SimulationHook(
 
             // add new scenes
             for (const timing of sceneTimings) {
-                if (time >= timing.time && !completedScenes.current?.has(timing.id)) {
+                if (timeRef.current >= timing.time && !completedScenes.current.has(timing.id)) {
                     const val = simulation.scenes.find((scene) => scene.sceneId === timing.id);
-                    val ? setScenes(prev => [...prev, val]) : null;
+                    if (val) setScenes(prev => [...prev, val]);
                     completedScenes.current.add(timing.id);
                 }
             }
@@ -164,6 +171,7 @@ export default function SimulationHook(
                         ]);
                         return null
                     }
+                    
                     // get type and number of units attached
                     let police = 0;
                     let ambulance = 0;
@@ -262,14 +270,13 @@ export default function SimulationHook(
         };
 
         const interval = setInterval(() => {
-            localTime++;
-            increment();
-
-            updateScenes(localTime);
+            timeRef.current += simulation.config.speedup;
+            increment(simulation.config.speedup);
+            updateScenes();
         }, 1000);
 
         return () => clearInterval(interval);
-    }, []);
+    }, [simulation, sceneTimings]);
 
     useEffect(() => {
         const interval = setInterval(() => {

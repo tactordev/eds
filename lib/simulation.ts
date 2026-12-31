@@ -244,7 +244,7 @@ export async function generateSimulation(
             )
         ],
         config: {
-            speedup: 10
+            speedup: 2
         }
     } as Simulation;
     return val;
