@@ -23,9 +23,8 @@ export type Routes = {
 
 // type to use for storing ended scenes
 export type SceneLog = {
-    scene: RecordScene;
+    scene_id: number;
     cad_logs: CADLog[];
-    attached_units: [];
     end_time: number;
     end_reason: "resolved" | "timeout";
 }
@@ -148,6 +147,23 @@ export default function SimulationHook(
             // update/evolve current scenes
             setScenes(prev =>
                 prev.map((scene) => {
+                    // check for scene timeout
+                    let time = new Date().getTime();
+                    if (
+                        scene.units.length === 0
+                        && (time - scene.startTime) >= scene.length
+                    ) {
+                        setSceneLogs(prev => [
+                            ...prev,
+                            {
+                                scene_id: scene.sceneId,
+                                cad_logs: logs.filter((l) => l.sceneId === scene.sceneId),
+                                end_time: time,
+                                end_reason: "timeout"
+                            } as SceneLog
+                        ]);
+                        return null
+                    }
                     // get type and number of units attached
                     let police = 0;
                     let ambulance = 0;
@@ -214,9 +230,9 @@ export default function SimulationHook(
                                 [
                                     ...prev,
                                     {
-                                        scene: scene,
+                                        scene_id: scene.sceneId,
                                         cad_logs: logs.filter((l) => l.sceneId === scene.sceneId),
-                                        end_time: new Date().getTime(),
+                                        end_time: time,
                                         end_reason: "resolved"
                                     } as SceneLog
                                 ] 
