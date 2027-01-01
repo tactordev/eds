@@ -163,13 +163,15 @@ export default function SimulationHook(
                     }
                     
                     // check for scene evoutions
+                    const new_evolutions = [];
+                    const new_length = scene.length;
                     for (const evolution of scene.evolutions) {
                         if (
                             evolution.start_time <= timeRef.current &&
                             !scene.triggered_evolution_ids.includes(evolution.evolution_id)
                         ) {
-                            scene.triggered_evolution_ids.push(evolution.evolution_id);
-                            scene.length += evolution.avgDuration;
+                            new_evolutions.push(evolution.evolution_id);
+                            new_length += evolution.avgDuration;
                         }
                     }
                     
@@ -264,6 +266,8 @@ export default function SimulationHook(
 
                     return {
                         ...scene,
+                        length: new_length,
+                        triggered_evolution_ids: [...scene.triggered_evolution_ids, ...new_evolutions],
                         progress: new_progress
                     }
                 }).filter((s) => s !== null)
