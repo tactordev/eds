@@ -93,12 +93,14 @@ export default function SimulationHook(
     // refs for the tick timing
     const sceneRef = useRef<RecordScene[]>([]);
     const unitsRef = useRef<RecordUnit[]>([]);
+    const logsRef = useRef<CADLog[]>([]);
     const sceneLogsRef = useRef<SceneLog[]>([]);
     const timeRef = useRef<number>(0);
 
     useEffect(() => { sceneRef.current = scenes }, [scenes]);
     useEffect(() => { unitsRef.current = units }, [units]);
     useEffect(() => { sceneLogsRef.current = sceneLogs }, [sceneLogs]);
+    useEffect(() => { logsRef.current = logs }, [logs]);
     useEffect(() => { timeRef.current = time }, [time]);
 
     // multiple useEffect hooks for each part of the simulation
@@ -154,7 +156,7 @@ export default function SimulationHook(
                             ...prev,
                             {
                                 scene_id: scene.sceneId,
-                                cad_logs: logs.filter((l) => l.sceneId === scene.sceneId),
+                                cad_logs: logsRef.current.filter((l) => l.sceneId === scene.sceneId),
                                 end_time: time,
                                 end_reason: "timeout"
                             } as SceneLog
@@ -164,7 +166,7 @@ export default function SimulationHook(
                     
                     // check for scene evoutions
                     const new_evolutions = [];
-                    const new_length = scene.length;
+                    let new_length = scene.length;
                     for (const evolution of scene.evolutions) {
                         if (
                             evolution.start_time <= timeRef.current &&
