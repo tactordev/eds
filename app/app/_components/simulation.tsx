@@ -122,7 +122,7 @@ export default function SimulationHook(
                     userId: simulation.userId,
                     mapName: simulation.map.name,
                     calls: [],
-                    scenes: sceneRef.current,
+                    scenes: simulation.scenes,
                     logs: sceneLogsRef.current,
                     length: timeRef.current,
                     config: { ...simulation.config }

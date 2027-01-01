@@ -48,7 +48,8 @@ export const scenesTable = pgTable("scenes", {
 
 // table to store evolutions of a scene
 export const evolutionsTable = pgTable("evolutions", {
-    evolution_id: text().primaryKey(),
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    evolution_id: text().unique(),
     scene_id: integer("scene_id").references(() => scenesTable.scene_id),
     startTime: integer().notNull(),
     length: integer().notNull()

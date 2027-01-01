@@ -171,7 +171,7 @@ export async function generateSimulation(
             const rand = Math.random();
             if (rand <= scene_volatility) {
                 evolutions.push(
-                    [evolution, Math.random() * sceneValue.avgDuration]
+                    [evolution, Math.floor(Math.random() * sceneValue.avgDuration)]
                 );
             }
         }
@@ -279,7 +279,6 @@ export async function save_simulation(
     raw_info: string
 ) {
     const finsim = JSON.parse(raw_info) as FinishedSimulation;
-
     
     // check if user still exists
     const user = await db.select().from(usersTable).where(eq(usersTable.user_id, finsim.userId)).limit(1);
@@ -303,7 +302,7 @@ export async function save_simulation(
     for (const scene of finsim.scenes) {
         // need to finish the FinishedSimulation type
         // need to update the table and push updates to neon for the extra info to be stored
-        await db.insert(scenesTable).values({
+        const db_scene = await db.insert(scenesTable).values({
             sim_id: String(finsim.simId),
             scene_index: scene.sceneId,
             type: scene.type,
@@ -316,12 +315,12 @@ export async function save_simulation(
             latitude: String(scene.location[1]),
             completed: true,
             priority: 0,
-        });
+        }).returning();
 
         for (const evolution of scene.evolutions) {
             await db.insert(evolutionsTable).values({
-                evolution_id: `${scene.sceneId}.${evolution.start_time}`,
-                scene_id: scene.sceneId,
+                evolution_id: `${finsim.simId}.${scene.sceneId}.${evolution.start_time}`,
+                scene_id: db_scene[0].scene_id,
                 startTime: evolution.start_time,
                 length: evolution.avgDuration
             });
