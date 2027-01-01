@@ -2,7 +2,7 @@ import { SceneLog } from "@/app/app/_components/simulation";
 import { CADLog } from "./cad"
 import { Caller } from "./call";
 import { Map } from "./map";
-import { RecordScene } from "./scenes";
+import { RecordEvolution, RecordScene } from "./scenes";
 import { RecordUnit } from "./units";
 
 
@@ -26,15 +26,9 @@ export type Simulation = {
     config: SimulationConfig
 };
 
-// types for FinishedSimulation
-export interface FinishedScene extends RecordScene {
-    evolutions: SceneEvolution[];
-};
-
-export type SceneEvolution = {
+export interface SceneEvolution extends RecordEvolution {
     evolution_id: number;
-    startTime: number;
-    length: number;
+    start_time: number;
 };
 
 export interface FinishedCall extends Caller {
@@ -48,7 +42,7 @@ export type FinishedSimulation = {
     userId: number;
     mapName: string;
     calls: FinishedCall[],
-    scenes: FinishedScene[],
+    scenes: RecordScene[],
     logs: SceneLog[],
     length: number;
     config: SimulationConfig

@@ -2,7 +2,7 @@ import { save_simulation } from "@/lib/simulation";
 import { CADLog } from "@/types/cad";
 import { Caller } from "@/types/call";
 import { RecordScene } from "@/types/scenes";
-import { FinishedScene, FinishedSimulation, Simulation } from "@/types/simulation";
+import { FinishedSimulation, Simulation } from "@/types/simulation";
 import { RecordUnit } from "@/types/units";
 import { MultiDirectedGraph } from "graphology";
 import { redirect } from "next/navigation";
@@ -115,21 +115,12 @@ export default function SimulationHook(
                 // then all scenes have been actioned
                 // save scene to db
                 // redirect to review page
-                const finscenes: FinishedScene[] = simulation.scenes.map(
-                    scene => {
-                        return {
-                            ...scene,
-                            evolutions: [],
-                        }
-                    }
-                );
-
                 const finsim = {
                     simId: simulation.simId,
                     userId: simulation.userId,
                     mapName: simulation.map.name,
                     calls: [],
-                    scenes: finscenes,
+                    scenes: sceneRef.current,
                     logs: sceneLogsRef.current,
                     length: timeRef.current,
                     config: { ...simulation.config }
@@ -169,6 +160,17 @@ export default function SimulationHook(
                             } as SceneLog
                         ]);
                         return null
+                    }
+                    
+                    // check for scene evoutions
+                    for (const evolution of scene.evolutions) {
+                        if (
+                            evolution.start_time <= timeRef.current &&
+                            !scene.triggered_evolution_ids.includes(evolution.evolution_id)
+                        ) {
+                            scene.triggered_evolution_ids.push(evolution.evolution_id);
+                            scene.length += evolution.avgDuration;
+                        }
                     }
                     
                     // get type and number of units attached

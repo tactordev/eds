@@ -1,5 +1,6 @@
 import { RecordUnit } from "./units";
 import { Caller } from "./call";
+import { SceneEvolution } from "./simulation";
 
 export interface RecordScene {
     simId: number;
@@ -14,7 +15,9 @@ export interface RecordScene {
     status: string;
     units: RecordUnit[];
     location: number[];
+    evolutions: SceneEvolution[];
     evolveProb: number;
+    triggered_evolution_ids: number[];
     caller?: Caller;
     callerTranscriptId?: number;
 }
@@ -25,12 +28,13 @@ export type SceneType =
     "arson" | "fire" | "brush fire" | "broken bone" | "seizure" |
     "serious injury" | "burn wound";
 
-interface RecordEvolution {
+export interface RecordEvolution {
     locationType: SceneLocationTypes;
     title: string;
     description: string;
     avgDuration: number; // seconds
 }
+
 export interface RecordStore {
     locationType: "park" | "air" | "sea" | "store" | "bank" | "residential" | "business";
     evolutions: RecordEvolution[];

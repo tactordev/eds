@@ -1,12 +1,12 @@
 "use server";
 import { Caller, calls } from "@/types/call";
-import { RecordScene, scenes } from "@/types/scenes";
+import { RecordEvolution, RecordScene, scenes } from "@/types/scenes";
 import { RecordUnit } from "@/types/units";
 import { fetch_file_contents } from "./actions";
 import { db } from "@/lib/db";
 import { evolutionsTable, scenesTable, simulationsTable, usersTable } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { FinishedSimulation, Simulation } from "@/types/simulation";
+import { FinishedSimulation, SceneEvolution, Simulation } from "@/types/simulation";
 
 // generate simulation object
 export async function generateSimulation(
@@ -164,6 +164,18 @@ export async function generateSimulation(
         
         if (!sceneValue) return undefined;
 
+        // generate any evolutions
+        const scene_volatility = Math.random();
+        const evolutions: [RecordEvolution, number][] = []; // [evolution, evolutionTime]
+        for (const evolution of sceneValue.evolutions) {
+            const rand = Math.random();
+            if (rand <= scene_volatility) {
+                evolutions.push(
+                    [evolution, Math.random() * sceneValue.avgDuration]
+                );
+            }
+        }
+
         return {
             simId: 1,
             sceneId: iteration,
@@ -177,7 +189,16 @@ export async function generateSimulation(
             status: "Unresolved",
             units: [],
             location: genCoordinates(map.bbox),
-            evolveProb: Math.random()
+            evolutions: evolutions.map((evolution, index) => {
+                return {
+                    ...evolution[0],
+                    evolution_id: index,
+                    start_time: evolution[1],
+
+                } as SceneEvolution
+            }),
+            evolveProb: scene_volatility,
+            triggered_evolution_ids: []
         } as RecordScene;
     };
 
@@ -299,10 +320,10 @@ export async function save_simulation(
 
         for (const evolution of scene.evolutions) {
             await db.insert(evolutionsTable).values({
-                evolution_id: `${scene.sceneId}.${evolution.startTime}`,
+                evolution_id: `${scene.sceneId}.${evolution.start_time}`,
                 scene_id: scene.sceneId,
-                startTime: evolution.startTime,
-                length: evolution.length
+                startTime: evolution.start_time,
+                length: evolution.avgDuration
             });
         }
     }

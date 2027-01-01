@@ -131,7 +131,7 @@ function RecordDetail(
             </div>
 
             <div className="flex flex-col gap-1.5 pb-2 border-b border-zinc-300/10">
-                <p className="text-xs text-zinc-400">Involved Units</p>
+                <p className="text-zinc-300/80 text-sm">Involved Units</p>
                 <div className="flex flex-row flex-wrap gap-1.5">
                     {scene.units.length > 0 ? (
                         scene.units.map((u) => (
@@ -149,9 +149,21 @@ function RecordDetail(
                             </span>
                         ))
                     ) : (
-                        <p className="text-zinc-300/80 text-sm">No units attached.</p>
+                        <p className="text-xs text-zinc-400">No units attached.</p>
                     )}
                 </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5 pb-2 border-b border-zinc-300/10">
+                    <p className="text-zinc-300/80 text-sm">Events</p>
+                    <p className="text-xs text-zinc-400">{scene.startTime}s - Scene Started</p>
+                    {
+                        scene.triggered_evolution_ids.map((evolution_id: number) => {
+                            const evolution = scene.evolutions.find((ev) => ev.evolution_id === evolution_id);
+                            if (!evolution) return <></>
+                            return <p key={`${scene.sceneId}-evolution-${evolution.evolution_id}`} className="text-xs text-zinc-400">{evolution.start_time}s - {evolution.title}</p>
+                        })
+                    }
             </div>
         </div>
     );
@@ -171,7 +183,7 @@ function Record(
 
 
     return (
-        <div onClick={() => { console.log(data.sceneId); setScenePane(data.sceneId) }} className="grid grid-cols-120 w-full pb-1.5 border-b-1 border-zinc-300/10 items-center p-0 m-0 mt-1.5 hover:cursor-pointer">
+        <div onClick={() => { setScenePane(data.sceneId) }} className="grid grid-cols-120 w-full pb-1.5 border-b-1 border-zinc-300/10 items-center p-0 m-0 mt-1.5 hover:cursor-pointer">
             <p className="text-zinc-300/80 text-sm px-2 col-span-20 ">{ data.sceneId }</p>
             <p className="text-zinc-300/80 text-sm px-2 col-span-20 truncate">{ data.type }</p>
             <div className="flex flex-row px-2 col-span-60 gap-1 truncate overflow-x-auto custom-scrollbar-small items-center h-full">
@@ -216,7 +228,7 @@ export default function Scenes(
     useEffect(() => {
         const interval = setInterval(() => {
             setTimeElapsed(prev => prev + 1);
-        }, 1000);
+        }, 1000);   
 
         return () => clearInterval(interval);
     }, []);
