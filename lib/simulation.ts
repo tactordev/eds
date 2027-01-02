@@ -212,6 +212,7 @@ export async function generateSimulation(
 
         return {
             callerId: iteration,
+            ...callerValue,
             callType: callerValue.type,
             location: [0, 0],
             transcript: [],
@@ -265,7 +266,7 @@ export async function generateSimulation(
             )
         ],
         config: {
-            speedup: 20
+            speedup: 1
         }
     } as Simulation;
     return val;

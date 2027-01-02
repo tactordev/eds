@@ -75,7 +75,7 @@ const Content = (
                 unitPane={unitPane}
                 setUnitPane={setUnitPane}
             />
-            <Cad data={data.logs} />
+            <Cad data={data.logs} link={ { addForm: link.addForm } } />
             
             <div className="fixed select-none bottom-4 right-4 rounded-md hover:cursor-pointer bg-zinc-200/10 px-4 py-2 hover:bg-zinc-200/40">
                 <p className="font-mono">{ timeify(data.time) }</p>

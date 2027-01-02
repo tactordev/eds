@@ -10,7 +10,7 @@ export interface Form {
     formId: number;
     logId: number;
     formType: string;
-    fields: VehicleFields | SuspectFields | VictimFields;
+    fields: VehicleFields | PersonFields ;
 }
 
 export interface VehicleFields {
@@ -23,14 +23,6 @@ export interface PersonFields {
     fullName: string;
     dateOfBirth: string;
     sex: string;
-}
-
-export interface SuspectFields extends PersonFields {
-    charges: string[];
-}
-
-export interface VictimFields extends PersonFields {
-    suspectId: number;
 }
 
 export interface UnitFields {

@@ -1,11 +1,12 @@
 import { save_simulation } from "@/lib/simulation";
-import { CADLog } from "@/types/cad";
+import { CADLog, Form } from "@/types/cad";
 import { Caller } from "@/types/call";
 import { RecordScene } from "@/types/scenes";
 import { FinishedSimulation, Simulation } from "@/types/simulation";
 import { RecordUnit } from "@/types/units";
 import { MultiDirectedGraph } from "graphology";
 import { redirect } from "next/navigation";
+import { fromPascal } from "postgres";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react"
 
 // type used for storing different unit routes
@@ -38,6 +39,30 @@ export default function SimulationHook(
     const [sceneLogs, setSceneLogs] = useState<SceneLog[]>([]);
     // cad
     const [logs, setLogs] = useState<CADLog[]>(simulation.cadLogs);
+    const addForm = (log_id: number, form_type: "vehicle" | "suspect" | "victim") => {
+        setLogs((prev) => prev.map((log) => {
+            const form_id = parseFloat(`${timeRef.current}.${
+                form_type === "vehicle" ? "1" :
+                form_type === "suspect" ? "2" :
+                "3"
+            }`);
+            return log.logId === log_id ? {
+                ...log,
+                forms: [
+                    ...log.forms,
+                    {
+                        formId: form_id,
+                        logId: log_id,
+                        formType: `${form_type[0].toUpperCase()}${form_type.slice(1)}`,
+                        fields: form_type === "vehicle" ? { licensePlate: "", model: "", colour: "" }
+                        : { fullName: "", dateOfBirth: "", sex: "" }
+                    } as Form
+                ]
+            } : { ...log };
+        }));
+
+        return;
+    }
     
     // calls
     const [calls, setCalls] = useState<Caller[]>(simulation.calls);
@@ -137,7 +162,9 @@ export default function SimulationHook(
             for (const timing of sceneTimings) {
                 if (timeRef.current >= timing.time && !completedScenes.current.has(timing.id)) {
                     const val = simulation.scenes.find((scene) => scene.sceneId === timing.id);
-                    if (val) setScenes(prev => [...prev, val]);
+                    if (val) {
+                        setScenes(prev => [...prev, val]);
+                    }
                     completedScenes.current.add(timing.id);
                 }
             }
@@ -438,7 +465,8 @@ export default function SimulationHook(
         },
         link: {
             addRoute,
-            removeUnitFromScene
+            removeUnitFromScene,
+            addForm,
         }
     };
 }
