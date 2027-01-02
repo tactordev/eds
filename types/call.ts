@@ -6,13 +6,19 @@ export interface CallMessage {
     value: string;
 }
 
-export interface Caller {
+export interface Caller extends CallerStore {
     callerId: number;
     callType: SceneType;
     location: number[];
     transcript: CallMessage[];
-    responses: string[];
     hungUp: boolean;
+}
+
+type Response = {
+    response_id: number;
+    sent: string;
+    receives: string;
+    following_allowed_responses: number[]; // ids of allowed followup responses
 }
 
 interface CallerStore {
@@ -20,7 +26,7 @@ interface CallerStore {
     description: string;
     type: SceneType;
     locationType: SceneLocationTypes;
-    responses: string[];
+    responses: Response[];
 }
 
 export const calls: CallerStore[] = [
