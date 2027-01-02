@@ -23,11 +23,6 @@ export default function Cad(
     const [newFormDropdown, setNewFormDropdown] = useState<boolean>(false);
     const [curLog, setCurLog] = useState<number>(-1);
 
-    useEffect(() => {
-        console.log("CAD Logs updated...", data);
-
-    }, [data]);
-
 
     return (
         <Section title="CAD" className="gap-2 overflow-y-auto custom-scrollbar-small">

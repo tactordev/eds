@@ -50,7 +50,7 @@ const Content = (
                 scenePane={scenePane}
                 setScenePane={setScenePane}
             />
-            <Call data={data.calls} />
+            <Call data={data.calls} link={{ respond: link.respondToCall }} />
             <MapComponent 
                 units={data.units}
                 scenes={data.scenes}

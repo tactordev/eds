@@ -30,6 +30,15 @@ export type SceneLog = {
     end_reason: "resolved" | "timeout";
 }
 
+
+// type for storing ended calls
+export type CallLog = {
+    call_id: number;
+    message_pairs: [string, string][];
+    end_time: number;
+    end_reason: "resolved" | "timeout";
+}
+
 export default function SimulationHook(
     simulation: Simulation
 ) {
@@ -65,7 +74,28 @@ export default function SimulationHook(
     }
     
     // calls
-    const [calls, setCalls] = useState<Caller[]>(simulation.calls);
+    const [calls, setCalls] = useState<Caller[]>([]);
+    const [callLogs, setCallLogs] = useState<CallLog[]>([]);
+    const respondToCall = (call_id: number, response_id: number) => {
+        setCalls(prev =>
+            prev.map((call) => {
+                let response = call.responses.find((response) => response.response_id === response_id);
+                if (!response) {
+                    response = call.initial_responses.find((initial_response) => initial_response.response_id === response_id);
+                };
+
+                console.log(response);
+                if (!response) return call;
+
+                return call.callerId === call_id ? {
+                    ...call,
+                    latestResponseId: response_id,
+                    lastResponseTime: timeRef.current,
+                    transcript: [...call.transcript, response.sent]
+                } : call;
+            })
+        )
+    }
 
     // scenes
     const [scenes, setScenes] = useState<RecordScene[]>([]);
@@ -113,18 +143,23 @@ export default function SimulationHook(
     const [time, increment] = useReducer((state, action: number) => { return state + action; }, 0);
     const [sceneTimings, setSceneTimings] = useState<{ id: number; time: number; }[]>(simulation.sceneTimings);
     const completedScenes = useRef<Set<number>>(new Set());
+    const completedCalls = useRef<Set<number>>(new Set());
 
 
     // refs for the tick timing
     const sceneRef = useRef<RecordScene[]>([]);
+    const callsRef = useRef<Caller[]>([]);
     const unitsRef = useRef<RecordUnit[]>([]);
     const logsRef = useRef<CADLog[]>([]);
     const sceneLogsRef = useRef<SceneLog[]>([]);
+    const callLogsRef = useRef<CallLog[]>([]);
     const timeRef = useRef<number>(0);
 
     useEffect(() => { sceneRef.current = scenes }, [scenes]);
+    useEffect(() => { callsRef.current = calls }, [calls]);
     useEffect(() => { unitsRef.current = units }, [units]);
     useEffect(() => { sceneLogsRef.current = sceneLogs }, [sceneLogs]);
+    useEffect(() => { callLogsRef.current = callLogs }, [callLogs]);
     useEffect(() => { logsRef.current = logs }, [logs]);
     useEffect(() => { timeRef.current = time }, [time]);
 
@@ -132,16 +167,14 @@ export default function SimulationHook(
 
     // scene updating
     useEffect(() => {
-        const updateScenes = () => {
-            // check if scene finished
+        const checkEndOfSim = () => {
             if (
-                sceneTimings.length > 0 &&
-                sceneTimings.length === completedScenes.current.size &&
-                sceneRef.current.length === 0
+                sceneLogsRef.current.length === simulation.sceneTimings.length &&
+                callLogsRef.current.length === simulation.calls.length &&
+                sceneRef.current.length === 0 &&
+                callsRef.current.length === 0
             ) {
-                // then all scenes have been actioned
-                // save scene to db
-                // redirect to review page
+                // all scenes & calls actioned => save to db, redirect page
                 const finsim = {
                     simId: simulation.simId,
                     userId: simulation.userId,
@@ -157,7 +190,11 @@ export default function SimulationHook(
                 redirect("/review");
             }
 
+            return;
+        }
 
+
+        const updateScenes = () => {
             // add new scenes
             for (const timing of sceneTimings) {
                 if (timeRef.current >= timing.time && !completedScenes.current.has(timing.id)) {
@@ -168,7 +205,6 @@ export default function SimulationHook(
                     completedScenes.current.add(timing.id);
                 }
             }
-            
 
             // update/evolve current scenes
             setScenes(prev =>
@@ -303,10 +339,49 @@ export default function SimulationHook(
             );
         };
 
+        const updateCalls = () => {
+            // add new calls
+            for (const call of simulation.calls) {
+                if (
+                    call.startTime <= timeRef.current &&
+                    !completedCalls.current.has(call.callerId)
+                ) {
+                    setCalls(prev => [...prev, call]);
+                    completedCalls.current.add(call.callerId);
+                }
+            }
+            // update calls
+            setCalls(prev =>
+                prev.map((call) => {
+                    const new_transcript = [...call.transcript];
+                    if (
+                        timeRef.current - call.lastResponseTime >= 1 &&
+                        call.transcript.length % 2 !== 0
+                    ) {
+                        const response = call.responses.find((response) => response.response_id === call.latestResponseId);
+                        if (response) {
+                            new_transcript.push(response.receives);
+                        } else {
+                            const initial_response = call.initial_responses.find((resp) => resp.response_id === call.latestResponseId);
+                            if (initial_response) new_transcript.push(initial_response.receives);
+                        }
+                    }
+
+                    return {
+                        ...call,
+                        lastResponseTime: 0,
+                        transcript: new_transcript
+                    };
+                })
+            );
+        }
+
         const interval = setInterval(() => {
             timeRef.current += simulation.config.speedup;
             increment(simulation.config.speedup);
+            checkEndOfSim();
             updateScenes();
+            updateCalls();
         }, 1000);
 
         return () => clearInterval(interval);
@@ -467,6 +542,7 @@ export default function SimulationHook(
             addRoute,
             removeUnitFromScene,
             addForm,
+            respondToCall: respondToCall
         }
     };
 }

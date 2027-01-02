@@ -213,12 +213,15 @@ export async function generateSimulation(
         return {
             callerId: iteration,
             ...callerValue,
+            startTime: time,
+            latestResponseId: -1,
+            lastResponseTime: 0,
             callType: callerValue.type,
             location: [0, 0],
             transcript: [],
             responses: callerValue.responses,
             hungUp: false
-        };
+        } as Caller;
     };
 
     for (let i = 0; i <= numScenes; i++) { // iterate numScenes times
@@ -232,7 +235,7 @@ export async function generateSimulation(
         switch (callerOrScene) {
             case 0:
                 // gen scene
-                const scene = genScene(i, 0);
+                const scene = genScene(i, totalRandomTime);
                 scene ?  randomScenes.push(scene) : null;
 
                 break;
@@ -266,7 +269,7 @@ export async function generateSimulation(
             )
         ],
         config: {
-            speedup: 1
+            speedup: 20
         }
     } as Simulation;
     return val;
